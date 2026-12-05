@@ -1,0 +1,701 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ICU Assistant</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0a7f8f">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{--bg:#f2f6f9;--card:#fff;--tx:#12202b;--mu:#5d7080;--pr:#0a7f8f;--pr2:#e1f3f5;--bd:#d9e3ea;--rd:#d93a3a;--rd2:#fde8e8;--gn:#1f9d55;--am:#c98a0b;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1519;--card:#18232a;--tx:#e6eef3;--mu:#93a6b3;--pr:#3cc3d4;--pr2:#14343a;--bd:#2a3a44;--rd:#ff6b6b;--rd2:#3b1d1f;--gn:#4cd68a;--am:#f0b840;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0e1519;--card:#18232a;--tx:#e6eef3;--mu:#93a6b3;--pr:#3cc3d4;--pr2:#14343a;--bd:#2a3a44;--rd:#ff6b6b;--rd2:#3b1d1f;--gn:#4cd68a;--am:#f0b840;color-scheme:dark}
+*{box-sizing:border-box}html,body{margin:0}
+body{background:var(--bg);color:var(--tx);font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;min-height:100vh}
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--pr);color:#fff;display:flex;align-items:center;gap:8px;padding:12px 14px}
+header h1{font-size:18px;margin:0;flex:1}
+header button{background:rgba(255,255,255,.2);color:#fff;border:0;border-radius:10px;padding:8px 12px;font-size:14px}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--pr);z-index:10}
+main{padding:14px 14px 90px;max-width:640px;margin:auto}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:14px;margin-bottom:12px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stat{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:12px}
+.stat b{font-size:26px;display:block;color:var(--pr)}.stat.al b{color:var(--rd)}
+.mu{color:var(--mu);font-size:13px}
+h2{font-size:17px;margin:4px 0 10px}
+label{display:block;font-size:13px;color:var(--mu);margin:10px 0 4px}
+input,select,textarea{width:100%;font:inherit;color:var(--tx);background:var(--bg);border:1px solid var(--bd);border-radius:10px;padding:11px}
+textarea{min-height:70px}
+.btn{background:var(--pr);color:#fff;border:0;border-radius:12px;padding:13px 16px;font-size:16px;font-weight:600;width:100%;margin-top:12px}
+.btn.sec{background:var(--pr2);color:var(--pr)}.btn.dg{background:var(--rd);color:#fff}
+.row{display:flex;gap:8px}.row>*{flex:1}
+.pt{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;text-align:start;background:var(--card);color:var(--tx);border:1px solid var(--bd);border-radius:14px;padding:12px;margin-bottom:10px;font:inherit}
+.pt b{display:block}
+.tag{display:inline-block;border-radius:20px;padding:2px 9px;font-size:12px;background:var(--rd2);color:var(--rd);margin:3px 3px 0 0}
+.tag.ok{background:var(--pr2);color:var(--gn)}
+nav{position:fixed;bottom:0;inset-inline:0;display:flex;background:var(--card);border-top:1px solid var(--bd);padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px))}
+nav button{flex:1;background:none;border:0;color:var(--mu);font-size:13px;padding:8px 4px;border-radius:10px}
+nav button.on{color:var(--pr);background:var(--pr2);font-weight:700}
+.tabs{display:flex;gap:6px;overflow-x:auto;margin:0 0 12px;padding-bottom:4px}
+.tabs button{flex:1 0 auto;min-width:56px;border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:12px;padding:10px 6px;font-size:13px}
+.tabs button.on{background:var(--pr);color:#fff;border-color:var(--pr)}
+.tabs b{display:block;font-size:18px}
+.calc{background:var(--pr2);border-radius:10px;padding:10px;margin-top:10px;font-weight:600}
+.empty{text-align:center;padding:30px 10px}
+.warn{font-size:12px;color:var(--mu);text-align:center;margin-top:14px}
+.bar{height:8px;background:var(--bd);border-radius:6px;overflow:hidden;margin:6px 0}.bar i{display:block;height:100%;background:var(--gn)}
+details.g{border:1px solid var(--bd);border-radius:12px;margin-bottom:8px;background:var(--card);overflow:hidden}details.g>summary{padding:12px;font-weight:600;cursor:pointer}
+.ci{padding:10px 12px;border-top:1px solid var(--bd)}.ci.ab{background:var(--rd2);border-inline-start:4px solid var(--rd)}
+.cl{font-size:15px;margin-bottom:6px}.cv{display:flex;align-items:center;gap:6px;margin-bottom:6px}.cv input{width:110px;padding:8px}
+.sb{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}.sb button{border:1px solid var(--bd);background:var(--bg);color:var(--tx);border-radius:8px;padding:9px 2px;font-size:12px}
+.sb button.on{color:var(--bg);font-weight:700}.sb button.on[data-st=N]{background:var(--gn)}.sb button.on[data-st=A]{background:var(--rd)}.sb button.on[data-st=X]{background:var(--am)}.sb button.on[data-st=NA]{background:var(--mu)}
+.cm{font-size:13px;background:none;border:0;color:var(--pr);padding:8px 0 0}.ci textarea{min-height:50px;margin-top:4px}
+.al3{border-inline-start:4px solid var(--rd);background:var(--rd2)}.al2{border-inline-start:4px solid var(--am)}.al1{border-inline-start:4px solid var(--pr)}
+.tt{border-collapse:collapse;font-size:12px;width:100%}.tt th,.tt td{border:1px solid var(--bd);padding:4px 6px;white-space:nowrap}.v3{background:var(--rd2);color:var(--rd);font-weight:700}.v2{background:rgba(240,184,64,.25)}.v1{background:var(--pr2)}
+textarea.nt{min-height:260px;font-size:13px}pre{white-space:pre-wrap}.prt{display:none}
+@media print{header,nav,.tabs,.warn{display:none!important}body::before{display:none}main>*:not(.prt){display:none!important}.prt{display:block!important;color:#000}body{background:#fff}.tt th,.tt td{border-color:#999;white-space:normal}}
+.net{font-size:12px;background:rgba(255,255,255,.2);border-radius:10px;padding:5px 8px;white-space:nowrap}
+.offb{background:var(--am);color:#111;text-align:center;font-size:13px;padding:6px 10px}
+#lock{position:fixed;inset:0;z-index:100;background:var(--bg);display:none;align-items:center;justify-content:center;padding:16px}
+@media print{#lock,.offb{display:none!important}}
+.ci.am{background:rgba(240,184,64,.15);border-inline-start:4px solid var(--am)}
+</style>
+</head>
+<body>
+<header><h1 id="ttl"></h1><span id="net" class="net"></span><button id="bs" aria-label="Settings">⚙</button><button id="bl"></button><button id="bt"></button></header>
+<div id="offb" class="offb" hidden></div>
+<main id="app"></main>
+<nav id="nav"></nav>
+<script>
+var L={en:{app:"ICU Assistant",dash:"Dashboard",pts:"Patients",add:"+ Add",total:"Patients",alerts:"With alerts",recent:"Recent patients",none:"No patients yet.",sample:"Add sample patient (fake)",id:"Patient ID",age:"Age (years)",sex:"Sex",male:"Male",female:"Female",wt:"Weight (kg)",ht:"Height (cm)",adm:"Admission date",dx:"Diagnosis",hx:"Medical history",save:"Save",cancel:"Cancel",edit:"Edit record",del:"Delete patient",sure:"Tap again to confirm delete",newp:"New patient",editp:"Edit patient",req:"Patient ID and age are required.",dup:"This Patient ID already exists.",bmi:"BMI",day:"ICU day",search:"Search by ID or diagnosis",A:"Airway",B:"Breathing",C:"Circulation",D:"Disability",E:"Exposure",notes:"Notes",map:"MAP",gcs:"GCS total",lowspo2:"Low SpO2",lowmap:"Low MAP",lowgcs:"GCS ≤ 8",temp:"Abnormal temp",disc:"Prototype for learning only. Use fake data. Not a medical device.",saved:"Saved",lang:"عربي",R:"Daily review",chk:"Full checklist",overall:"Overall",miss:"Show missing only",all:"Show all items",mis:"missing",abn:"abnormal",newas:"+ New assessment",hist:"Assessments",cmt:"Comment",sN:"Normal",sA:"Abnormal",sX:"Not assessed",sNA:"N/A",done:"All items in this section are complete.",dark:"Dark",light:"Light",back:"Back to list"},
+ar:{app:"مساعد العناية المركزة",dash:"الرئيسية",pts:"المرضى",add:"+ إضافة",total:"المرضى",alerts:"إنذارات",recent:"أحدث المرضى",none:"لا يوجد مرضى بعد.",sample:"إضافة مريض تجريبي (وهمي)",id:"رقم المريض",age:"العمر (سنة)",sex:"الجنس",male:"ذكر",female:"أنثى",wt:"الوزن (كغ)",ht:"الطول (سم)",adm:"تاريخ الدخول",dx:"التشخيص",hx:"التاريخ المرضي",save:"حفظ",cancel:"إلغاء",edit:"تعديل السجل",del:"حذف المريض",sure:"اضغط مرة أخرى لتأكيد الحذف",newp:"مريض جديد",editp:"تعديل المريض",req:"رقم المريض والعمر مطلوبان.",dup:"رقم المريض موجود مسبقاً.",bmi:"مؤشر كتلة الجسم",day:"يوم العناية",search:"بحث بالرقم أو التشخيص",A:"المجرى الهوائي",B:"التنفس",C:"الدورة الدموية",D:"الوعي العصبي",E:"التعرض والفحص",notes:"ملاحظات",map:"الضغط الشرياني المتوسط",gcs:"مجموع غلاسكو",lowspo2:"تشبع منخفض",lowmap:"ضغط متوسط منخفض",lowgcs:"غلاسكو ≤ 8",temp:"حرارة غير طبيعية",disc:"نموذج تعليمي فقط. استخدم بيانات وهمية. ليس جهازاً طبياً.",saved:"تم الحفظ",lang:"English",R:"المراجعة اليومية",chk:"القائمة الكاملة",overall:"الإجمالي",miss:"عرض الناقص فقط",all:"عرض كل البنود",mis:"ناقص",abn:"غير طبيعي",newas:"+ تقييم جديد",hist:"التقييمات",cmt:"تعليق",sN:"طبيعي",sA:"غير طبيعي",sX:"لم يُقيَّم",sNA:"لا ينطبق",done:"كل بنود هذا القسم مكتملة.",dark:"داكن",light:"فاتح",back:"العودة للقائمة"}};
+var F={A:[["atype","s",["Natural","OPA/NPA","LMA","ETT","Tracheostomy"],"Airway type","نوع المجرى"],["patent","s",["Patent","Partially obstructed","Obstructed"],"Patency","سالكية المجرى"],["ett","n","","ETT size (mm)","حجم الأنبوب (مم)"],["depth","n","","Depth at lip (cm)","العمق عند الشفة (سم)"],["cuff","n","","Cuff pressure (cmH2O)","ضغط البالون (سم ماء)"]],
+B:[["rr","n","","Resp rate (/min)","معدل التنفس (/د)"],["spo2","n","","SpO2 (%)","تشبع الأكسجين (%)"],["fio2","n","","FiO2 (%)","نسبة الأكسجين (%)"],["sup","s",["Room air","O2 mask","HFNC","NIV","Ventilator"],"Support","نوع الدعم"],["mode","s",["—","VC","PC","PS","SIMV","CPAP"],"Vent mode","نمط التنفس"],["peep","n","","PEEP (cmH2O)","PEEP (سم ماء)"]],
+C:[["hr","n","","Heart rate (/min)","معدل النبض (/د)"],["sbp","n","","Systolic BP","الانقباضي"],["dbp","n","","Diastolic BP","الانبساطي"],["rhy","s",["Sinus","AF","Flutter","VT/VF","Paced","Other"],"Rhythm","النظم"],["lac","n","","Lactate (mmol/L)","اللاكتات (ملمول/ل)"],["vaso","t","","Vasopressors/inotropes","الرافعات للضغط"]],
+D:[["ge","s",["4","3","2","1"],"GCS Eye (E)","غلاسكو: العين"],["gv","s",["5","4","3","2","1"],"GCS Verbal (V)","غلاسكو: الكلام"],["gm","s",["6","5","4","3","2","1"],"GCS Motor (M)","غلاسكو: الحركة"],["pup","s",["Equal reactive","Unequal","Fixed dilated","Pinpoint"],"Pupils","الحدقتان"],["rass","s",["+4","+3","+2","+1","0","-1","-2","-3","-4","-5"],"RASS","مقياس التسكين RASS"],["glu","n","","Glucose (mg/dL)","السكر (ملغ/دل)"]],
+E:[["temp","n","","Temp (°C)","الحرارة (°م)"],["skin","t","","Skin / pressure areas","الجلد ومناطق الضغط"],["lines","t","","Lines, tubes, drains","القساطر والأنابيب والمصارف"],["wound","t","","Wounds / bleeding","الجروح والنزف"]]};
+var S={lang:"en",theme:"",view:"dash",id:null,tab:"A",q:"",del:false,err:""},P=[];
+try{var pr=JSON.parse(localStorage.getItem("icu_prefs")||"{}");S.lang=pr.lang||"en";S.theme=pr.theme||""}catch(e){}
+P=[];
+function sp(){savePrefs()}
+function sv(){dirty()}
+function t(k){return L[S.lang][k]||k}
+function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function g(id){return P.filter(function(p){return p.id===id})[0]}
+function v(p,k){return (p.x&&p.x[k])||""}
+function dark(){return S.theme?S.theme==="dark":window.matchMedia&&matchMedia("(prefers-color-scheme:dark)").matches}
+function gcs(p){var a=+v(p,"ge"),b=+v(p,"gv"),c=+v(p,"gm");return a&&b&&c?a+b+c:null}
+function map(p){var s=+v(p,"sbp"),d=+v(p,"dbp");return s&&d?Math.round((s+2*d)/3):null}
+function bmi(p){return p.wt&&p.ht?(p.wt/Math.pow(p.ht/100,2)).toFixed(1):"—"}
+function day(p){if(!p.adm)return "—";var d=Math.floor((Date.now()-new Date(p.adm))/864e5)+1;return d>0?d:1}
+function al(p){var r=[],s=+v(p,"spo2"),m=map(p),c=gcs(p),tp=+v(p,"temp");
+if(s&&s<90)r.push("lowspo2");if(m&&m<65)r.push("lowmap");if(c&&c<=8)r.push("lowgcs");if(tp&&(tp>38.3||tp<36))r.push("temp");return r}
+function render(){
+var R=S.lang==="ar";document.documentElement.lang=S.lang;document.documentElement.dir=R?"rtl":"ltr";
+if(S.theme)document.documentElement.setAttribute("data-theme",S.theme);else document.documentElement.removeAttribute("data-theme");
+document.getElementById("ttl").textContent="🩺 "+t("app");
+document.getElementById("bl").textContent=t("lang");
+document.getElementById("bt").textContent=dark()?"☀ "+t("light"):"🌙 "+t("dark");
+var n=document.getElementById("nav"),h="";
+[["dash","🏠",t("dash")],["list","👥",t("pts")],["form","➕",t("add")]].forEach(function(b){
+var on=S.view===b[0]||(b[0]==="list"&&S.view==="detail");
+h+='<button class="'+(on?"on":"")+'" data-go="'+b[0]+'">'+b[1]+'<br>'+b[2]+'</button>'});
+n.innerHTML=h;
+var a=document.getElementById("app");
+a.innerHTML=S.view==="dash"?vDash():S.view==="list"?vList():S.view==="form"?vForm():S.view==="set"?vSet():vDetail();
+a.innerHTML+='<div class="warn">'+t("disc")+'</div>'}
+function pcard(p){var al_=al(p),h='<button class="pt" data-open="'+esc(p.id)+'"><span><b>'+esc(p.id)+' · '+p.age+(S.lang==="ar"?" س":"y")+' · '+(p.sex==="F"?t("female"):t("male"))+'</b><span class="mu">'+esc(p.dx||"—")+'</span><br>';
+al_.forEach(function(k){h+='<span class="tag">'+t(k)+'</span>'});
+return h+'</span><span class="mu">'+t("day")+'<br><b>'+day(p)+'</b></span></button>'}
+function vDash(){
+var c=P.filter(function(p){return al(p).length}).length;
+var h='<div class="grid"><div class="stat"><b>'+P.length+'</b>'+t("total")+'</div><div class="stat al"><b>'+c+'</b>'+t("alerts")+'</div></div><h2 style="margin-top:16px">'+t("recent")+'</h2>';
+if(!P.length)h+='<div class="card empty"><p class="mu">'+t("none")+'</p><button class="btn" data-go="form">'+t("newp")+'</button><button class="btn sec" data-sample="1">'+t("sample")+'</button></div>';
+else P.slice(-5).reverse().forEach(function(p){h+=pcard(p)});
+return h}
+function vList(){
+var q=S.q.toLowerCase(),h='<input id="q" placeholder="'+t("search")+'" value="'+esc(S.q)+'">',k=0;
+P.slice().reverse().forEach(function(p){if(!q||(p.id+" "+(p.dx||"")).toLowerCase().indexOf(q)>-1){h+='<div style="height:10px"></div>'+pcard(p);k++}});
+if(!k)h+='<p class="empty mu">'+t("none")+'</p>';
+return h}
+function vForm(){
+var p=S.id?g(S.id):null,e=p||S.draft||{sex:"M"};
+return '<div class="card"><h2>'+(p?t("editp"):t("newp"))+'</h2>'+(S.err?'<div class="tag">'+S.err+'</div>':'')+
+'<label>'+t("id")+'</label><input id="f_id" value="'+esc(e.id)+'" '+(p?'readonly':'')+' placeholder="ICU-001">'+
+'<div class="row"><div><label>'+t("age")+'</label><input id="f_age" type="number" inputmode="numeric" value="'+esc(e.age)+'"></div>'+
+'<div><label>'+t("sex")+'</label><select id="f_sex"><option value="M"'+(e.sex==="M"?" selected":"")+'>'+t("male")+'</option><option value="F"'+(e.sex==="F"?" selected":"")+'>'+t("female")+'</option></select></div></div>'+
+'<div class="row"><div><label>'+t("wt")+'</label><input id="f_wt" type="number" inputmode="decimal" value="'+esc(e.wt)+'"></div>'+
+'<div><label>'+t("ht")+'</label><input id="f_ht" type="number" inputmode="decimal" value="'+esc(e.ht)+'"></div></div>'+
+'<label>'+t("adm")+'</label><input id="f_adm" type="date" value="'+esc(e.adm)+'">'+
+'<label>'+t("dx")+'</label><input id="f_dx" value="'+esc(e.dx)+'">'+
+'<label>'+t("hx")+'</label><textarea id="f_hx">'+esc(e.hx)+'</textarea>'+
+'<button class="btn" data-save="1">'+t("save")+'</button><button class="btn sec" data-go="'+(p?"detail":"dash")+'">'+t("cancel")+'</button></div>'}
+function fld(p,f){var R=S.lang==="ar",lb=R?f[4]:f[3],val=v(p,f[0]),h='<label>'+lb+'</label>';
+if(f[1]==="n")h+='<input data-k="'+f[0]+'" type="number" inputmode="decimal" step="any" value="'+esc(val)+'">';
+else if(f[1]==="t")h+='<input data-k="'+f[0]+'" value="'+esc(val)+'">';
+else{h+='<select data-k="'+f[0]+'"><option value="">—</option>';f[2].forEach(function(o){h+='<option'+(o===val?" selected":"")+'>'+o+'</option>'});h+='</select>'}
+return h}
+function calc(p){var h="";
+if(S.tab==="C"){var m=map(p);h=m?t("map")+": "+m+" mmHg":""}
+if(S.tab==="D"){var c=gcs(p);h=c?t("gcs")+": "+c+"/15":""}
+return h}
+function vDetail(){
+var p=g(S.id);if(!p){S.view="list";return vList()}
+var h='<div class="card"><b style="font-size:18px">'+esc(p.id)+'</b> <span class="mu">· '+p.age+' · '+(p.sex==="F"?t("female"):t("male"))+'</span><br><span class="mu">'+esc(p.dx||"—")+'</span><br><span class="mu">'+t("bmi")+' '+bmi(p)+' · '+t("day")+' '+day(p)+'</span><div>';
+var a=al(p);a.forEach(function(k){h+='<span class="tag">'+t(k)+'</span>'});
+if(p.hx)h+='<p class="mu" style="margin:8px 0 0">'+esc(p.hx)+'</p>';
+h+='</div><div class="row" style="margin-top:8px"><button class="btn sec" style="margin:0" data-edit="1">'+t("edit")+'</button></div></div><div class="tabs">';
+["A","B","C","D","E","R","X"].forEach(function(k){h+='<button class="'+(S.tab===k?"on":"")+'" data-tab="'+k+'"><b>'+k+'</b>'+t(k)+'<small data-tp="'+k+'" style="display:block">'+pct(p,k)+'%</small></button>'});[["L","🧪"],["M","🩻"],["Rx","💊"],["I","🧠"]].forEach(function(q){h+='<button class="'+(S.tab===q[0]?"on":"")+'" data-tab="'+q[0]+'"><b>'+q[1]+'</b>'+t(q[0])+'<small style="display:block">&nbsp;</small></button>'});
+h+='</div><div class="card"'+(TABF[S.tab]?' hidden':'')+'><h2>'+t(S.tab)+'</h2>';
+(F[S.tab]||[]).forEach(function(f){h+=fld(p,f)});
+h+='<label>'+t("notes")+'</label><textarea data-k="n_'+S.tab+'">'+esc(v(p,"n_"+S.tab))+'</textarea><div class="calc" id="calc" '+(calc(p)?"":'hidden')+'>'+calc(p)+'</div></div>';
+h+=(TABF[S.tab]||vChk)(p)+rep(p);h+='<button class="btn dg" data-del="1">'+(S.del?t("sure"):t("del"))+'</button><button class="btn sec" data-go="list">'+t("back")+'</button>';
+return h}
+document.addEventListener("click",function(ev){
+var el=ev.target.closest("button");if(!el)return;
+if(el.id==="bl"){S.lang=S.lang==="en"?"ar":"en";sp();render();return}
+if(el.id==="bt"){S.theme=dark()?"light":"dark";sp();render();return}
+var d=el.dataset;S.err=S.err;
+if(d.go){S.view=d.go;S.del=false;S.err="";S.id=d.go==="form"?null:S.id;if(d.go==="list")S.id=null;render();return}
+if(d.open){S.id=d.open;S.view="detail";S.tab="A";S.del=false;render();window.scrollTo(0,0);return}
+if(d.tab){S.tab=d.tab;render();return}
+if(d.edit){S.view="form";S.err="";render();return}
+if(d.sample){P.push({id:"DEMO-001",age:58,sex:"M",wt:82,ht:175,adm:new Date(Date.now()-2*864e5).toISOString().slice(0,10),dx:"Septic shock (sample)",hx:"Fake data: HTN, T2DM",x:{spo2:"88",sbp:"85",dbp:"45",ge:"3",gv:"2",gm:"5",temp:"38.9",sup:"Ventilator"}});sv();render();return}
+if(d.del){if(!S.del){S.del=true;render();return}P=P.filter(function(p){return p.id!==S.id});sv();S.id=null;S.del=false;S.view="list";render();return}
+if(d.save){var id=document.getElementById("f_id").value.trim(),age=document.getElementById("f_age").value;
+var ex=S.id?g(S.id):null;
+if(!id||!age){S.err=t("req");render();return}
+if(!ex&&g(id)){S.err=t("dup");render();return}
+var o=ex||{id:id,x:{}};
+o.age=+age;o.sex=document.getElementById("f_sex").value;o.wt=+document.getElementById("f_wt").value||"";o.ht=+document.getElementById("f_ht").value||"";
+o.adm=document.getElementById("f_adm").value;o.dx=document.getElementById("f_dx").value;o.hx=document.getElementById("f_hx").value;
+if(!ex)P.push(o);sv();S.id=o.id;S.view="detail";S.tab="A";S.err="";render()}
+});
+document.addEventListener("input",function(ev){var el=ev.target;
+if(el.id==="q"){S.q=el.value;var pos=el.selectionStart;render();var q=document.getElementById("q");q.focus();q.setSelectionRange(pos,pos);return}
+if(el.dataset&&el.dataset.k&&S.view==="detail"){var p=g(S.id);p.x=p.x||{};p.x[el.dataset.k]=el.value;sv();
+var c=document.getElementById("calc");if(c){var s=calc(p);c.textContent=s;c.hidden=!s}}});
+document.addEventListener("change",function(ev){if(ev.target.tagName==="SELECT"&&ev.target.dataset.k&&S.view==="detail"){var y=window.scrollY;render();window.scrollTo(0,y)}});
+</script>
+<script>
+var SEC=["A","B","C","D","E","R"],IT={},K={};S.o={};S.cm={};S.miss=false;
+var D={
+A:["Airway assessment::Airway patency;Ability to speak;Voice changes / hoarseness;Stridor;Snoring;Gurgling;Partial or complete obstruction;Foreign body;Blood, vomitus or secretions;Facial or neck swelling;Tongue swelling;Burns / inhalational injury;GCS and consciousness;Cough reflex;Gag reflex when indicated;Ability to swallow and handle secretions;Aspiration risk;Suction availability and function;Oxygen source;Bag-valve-mask availability;Oropharyngeal / nasopharyngeal airway;Intubation equipment;Difficult airway assessment (LEMON / MOANS);Cervical spine precautions;ETT position, depth and fixation|cm;Tracheostomy position and patency"],
+B:["Clinical assessment::Respiratory rate and pattern|/min|12-20;Chest movement and symmetry;Work of breathing;Accessory muscle use;Intercostal / subcostal recession;Nasal flaring;Paradoxical breathing;Central cyanosis;Tracheal position;Chest deformities;Sweating, agitation and exhaustion",
+"Oxygenation::SpO2|%|92-100;Oxygen delivery device;Oxygen flow rate|L/min;FiO2|%;Target saturation|%;Comparison with previous SpO2",
+"Physical examination::Tracheal deviation;Chest expansion;Tactile vocal fremitus when indicated;Subcutaneous emphysema;Percussion: resonance;Percussion: hyperresonance;Percussion: dullness;Percussion: stony dullness;Bilateral air entry;Equal or unequal air entry;Wheezes;Crackles;Bronchial breathing;Pleural rub;Absent breath sounds",
+"Investigations::ABG pH||7.35-7.45;ABG PaCO2|mmHg|35-45;ABG PaO2|mmHg;ABG HCO3|mmol/L|22-26;ABG lactate|mmol/L|0-2;Chest X-ray;Lung ultrasound;ECG when indicated;CT chest when indicated",
+"Mechanical ventilation::Ventilator mode;Tidal volume|mL||tv;Predicted body weight (from height and sex)|kg||~pbw;Tidal volume in mL/kg PBW|mL/kg|4-8|~tvkg;Respiratory rate|/min;PEEP|cmH2O||peep;FiO2|%;Peak airway pressure|cmH2O;Plateau pressure|cmH2O|0-30|pplat;Driving pressure (Pplat - PEEP)|cmH2O|0-15|~dp;Pressure support|cmH2O;Minute ventilation|L/min;Patient-ventilator synchrony;Pressure and flow waveforms;Expiratory flow returning to zero;Auto-PEEP;ETT cuff pressure|cmH2O|20-30;ETT depth|cm;Circuit integrity;Secretions and suction requirements"],
+C:["Hemodynamic assessment::Heart rate|/min|60-100;Cardiac rhythm;SBP|mmHg||sbp;DBP|mmHg||dbp;MAP|mmHg|65-110|~map;Pulse pressure|mmHg||~pp;Central and peripheral pulses;Capillary refill time|s|0-3;Skin temperature;Skin color, pallor and mottling;Peripheral cyanosis;Tissue perfusion;JVP;Heart sounds S1/S2;S3/S4;Murmurs;Pericardial rub;Pulse symmetry;DVT signs;Pulmonary congestion;Systemic congestion",
+"Fluid status::Fluid intake|mL;Urine output|mL/h||uo;Urine output in mL/kg/hour|mL/kg/h|0.5-99|~uokg;24-hour fluid balance|mL;Cumulative fluid balance|mL;Recent fluid boluses;Dehydration;Fluid overload;Fluid responsiveness assessment",
+"Bleeding::External bleeding;GI bleeding;Hematuria;Surgical drain bleeding;Wound bleeding;Abdominal distension / suspected internal bleeding",
+"Lines and access::Peripheral IV cannulas;CVC;Arterial line;Line patency;Insertion site;Infection signs;Thrombosis signs",
+"Investigations::ECG;CBC;Hb|g/dL|7-18;Platelets|×10³/µL|100-450;Urea and creatinine;Na|mmol/L|135-145;K|mmol/L|3.5-5;Mg|mmol/L;Ca|mmol/L;Lactate|mmol/L|0-2;Troponin when indicated;Coagulation profile;Blood group and crossmatch when indicated",
+"Hemodynamic support::Vasopressor type and dose;Inotrope type and dose;MAP target|mmHg;Response to treatment;Fluid strategy;Ongoing shock assessment"],
+D:["Consciousness::AVPU;GCS Eye (E)|/4||ge;GCS Verbal (V)|/5||gv;GCS Motor (M)|/6||gm;GCS total (automatic)|/15|9-15|~gcs;Baseline GCS|/15;Agitation;Delirium;RASS|score;Pain score (NRS / CPOT)",
+"Pupils::Right pupil size|mm;Left pupil size|mm;Equality;Light reaction;Direct and consensual reflex;Anisocoria",
+"Neurological examination::Limb movement;Power in all four limbs;Symmetry;Facial symmetry;Speech;Focal neurological deficits;Abnormal posturing;Seizures;Neck stiffness when indicated",
+"Metabolic assessment::Bedside glucose|mg/dL|70-180;Sodium|mmol/L|135-145;Calcium|mmol/L;Magnesium|mmol/L;Renal function;ABG;Possible hepatic encephalopathy",
+"Medication review::Sedatives;Opioids;Antipsychotics;Antiepileptics;Neuromuscular blockers;Recent medication changes or overdose"],
+E:["General examination::Temperature|°C|36-38;Skin color;Rash;Petechiae / purpura;Bruises;Pressure sores;Surgical wounds;Cellulitis;Infection signs;Peripheral edema;Dehydration",
+"Abdominal examination::Distension;Surgical scars;Bowel sounds;Tenderness;Guarding / rigidity;Organomegaly;Ascites;Possible abdominal compartment syndrome;NG tube position and output",
+"Renal and urinary::Urinary catheter position;Urine color;Urine output|mL/h;Hematuria;Catheter obstruction;Bladder distension",
+"Limbs::Edema;DVT signs;Peripheral perfusion;Joint swelling;Deformities;Pressure injuries",
+"Back::Sacral pressure sores;Back wounds;Spinal tenderness when indicated;Drain sites;Skin breakdown",
+"Devices::ETT / tracheostomy;CVC;Arterial line;Urinary catheter;NG / NJ tube;Surgical drains;Chest tubes;Dialysis catheter;Feeding tubes",
+"Temperature management::Fever;Hypothermia;Warming / cooling measures"],
+R:["Nutrition::Feeding route: oral / NG / NJ / TPN;Feeding rate|mL/h;Caloric intake|kcal/day;Protein intake|g/day;Feeding tolerance",
+"Glycemic control::Glucose measurements|mg/dL|70-180;Insulin regimen;Hypoglycemia episodes",
+"Infection::Suspected source;Cultures;Antibiotics;Antibiotic doses;Renal dose adjustment;Duration|days;De-escalation plan;Clinical response",
+"Renal::Urine output|mL/h;Creatinine trend|mg/dL;Electrolytes;RRT indication;Dialysis prescription and tolerance",
+"Hematology::Hb|g/dL|7-18;Platelets|×10³/µL|100-450;Coagulation;Anticoagulation indication and dose;Bleeding risk",
+"GI and liver::Last bowel movement;GI symptoms;Feeding tolerance;Liver function;Stress ulcer prophylaxis indication",
+"Prevention::VTE prophylaxis;Pressure sore prevention;Mobility;Physiotherapy;Early mobilization;Delirium prevention;Sleep quality",
+"Devices::Daily indication for each line, catheter, tube and drain;Removal when no longer required",
+"Communication::Treatment goals;Escalation status;Family communication;Discharge readiness;Step-down criteria"]};
+SEC.forEach(function(s){K[s]=D[s].map(function(gs,gi){var q=gs.split("::");return{t:q[0],gi:gi,items:q[1].split(";").map(function(x,ii){var f=x.split("|"),k=f[3]||"",r=f[2]||"",m=r.split("-");var it={l:f[0],u:f[1]||"",key:k.replace("~",""),calc:k.charAt(0)==="~"};it.id=k?it.key:s+gi+"_"+ii;if(r){it.lo=+m[0];it.hi=+m[1]}IT[it.id]=it;return it})}})});
+function ca(p){if(!p.as||!p.as.length){p.as=[{t:Date.now(),c:{}}];p.cur=0}if(p.cur==null||!p.as[p.cur])p.cur=p.as.length-1;return p.as[p.cur]}
+function ce(p,id){var c=ca(p).c;return c[id]||(c[id]={})}
+function cn(p,i){var x=parseFloat((ca(p).c[i]||{}).v);return isNaN(x)?null:x}
+function pbwf(p){return p.ht?+((p.sex==="F"?45.5:50)+0.91*(p.ht-152.4)).toFixed(1):null}
+function calcv(p,k){var a,b;
+if(k==="pbw")return pbwf(p);
+if(k==="tvkg"){a=pbwf(p);b=cn(p,"tv");return a&&b?+(b/a).toFixed(1):null}
+if(k==="dp"){a=cn(p,"pplat");b=cn(p,"peep");return a!=null&&b!=null?a-b:null}
+if(k==="map"){a=cn(p,"sbp");b=cn(p,"dbp");return a&&b?Math.round((a+2*b)/3):null}
+if(k==="pp"){a=cn(p,"sbp");b=cn(p,"dbp");return a&&b?a-b:null}
+if(k==="gcs"){a=cn(p,"ge");b=cn(p,"gv");var m=cn(p,"gm");return a&&b&&m?a+b+m:null}
+if(k==="uokg"){a=cn(p,"uo");return a!=null&&p.wt?+(a/p.wt).toFixed(2):null}
+return null}
+function val(p,it){return it.calc?calcv(p,it.key):cn(p,it.id)}
+function isAb(p,it){var s=(ca(p).c[it.id]||{}).s,x=val(p,it);return s==="A"||(s!=="NA"&&it.lo!=null&&x!=null&&(x<it.lo||x>it.hi))}
+function dn(p,it){var s=(ca(p).c[it.id]||{}).s;return s==="N"||s==="A"||s==="NA"||(it.calc&&val(p,it)!=null)}
+function pct(p,sec,idx){var o=p.cur,d=0,n=0;ca(p);if(idx!=null)p.cur=idx;(sec?[sec]:SEC).forEach(function(s){K[s].forEach(function(g){g.items.forEach(function(it){n++;if(dn(p,it))d++})})});p.cur=o;return Math.round(100*d/n)}
+function fmtd(x){try{return new Date(x).toLocaleString(S.lang==="ar"?"ar-EG":"en-GB",{dateStyle:"medium",timeStyle:"short"})}catch(e){return new Date(x).toISOString().slice(0,16)}}
+function row(p,it){var e=ca(p).c[it.id]||{},s=e.s||"",x=val(p,it),h='<div class="ci'+(isAb(p,it)?" ab":"")+'" data-row="'+it.id+'"><div class="cl">'+esc(it.l)+'</div>';
+if(it.u)h+='<div class="cv">'+(it.calc?'<b data-calc="'+it.key+'">'+(x==null?"—":x)+'</b>':'<input type="number" inputmode="decimal" step="any" data-ci="'+it.id+'" value="'+esc(e.v)+'">')+' <span class="mu">'+it.u+(it.lo!=null?" · "+it.lo+"–"+it.hi:"")+'</span></div>';
+h+='<div class="sb">';[["N","sN"],["A","sA"],["X","sX"],["NA","sNA"]].forEach(function(b){h+='<button data-st="'+b[0]+'" data-id="'+it.id+'" class="'+(s===b[0]?"on":"")+'">'+t(b[1])+'</button>'});
+h+='</div><button class="cm" data-cm="'+it.id+'">💬 '+t("cmt")+(e.n?" •":"")+'</button>';
+if(S.cm[it.id])h+='<textarea data-cn="'+it.id+'">'+esc(e.n)+'</textarea>';
+return h+'</div>'}
+function vChk(p){var ab=0,ms=0,sec=S.tab,shown=0;ca(p);
+SEC.forEach(function(s){K[s].forEach(function(g){g.items.forEach(function(it){if(isAb(p,it))ab++;if(!dn(p,it))ms++})})});
+var h='<div class="card"><h2>'+t("hist")+'</h2><div class="mu">'+t("overall")+': <b data-pct="all">'+pct(p)+'%</b> · <b id="abc" style="color:var(--rd)">'+ab+'</b> '+t("abn")+' · <b id="msc">'+ms+'</b> '+t("mis")+'</div><div class="bar"><i data-pb="all" style="width:'+pct(p)+'%"></i></div><button class="btn sec" data-newas="1" style="margin-top:6px">'+t("newas")+'</button>';
+for(var i=p.as.length-1;i>=0;i--)h+='<button class="pt" data-asi="'+i+'" style="margin:8px 0 0'+(i===p.cur?";border-color:var(--pr)":"")+'"><span>'+(i===p.cur?"● ":"")+fmtd(p.as[i].t)+'</span><b>'+pct(p,null,i)+'%</b></button>';
+h+='</div><div class="card"><h2>'+t("chk")+' · '+t(sec)+' <span data-pct="'+sec+'">'+pct(p,sec)+'%</span></h2><div class="bar"><i data-pb="'+sec+'" style="width:'+pct(p,sec)+'%"></i></div><button class="btn sec" data-miss="1" style="margin:0 0 10px">'+(S.miss?t("all"):t("miss"))+'</button>';
+K[sec].forEach(function(g){var gk=sec+g.gi,its=g.items.filter(function(it){return !S.miss||!dn(p,it)});if(!its.length)return;shown++;
+var d=0,x=0;g.items.forEach(function(it){if(dn(p,it))d++;if(isAb(p,it))x++});
+var op=S.o[gk]===undefined?g.gi===0:S.o[gk];
+h+='<details class="g" data-g="'+gk+'"'+(op?" open":"")+'><summary>'+esc(g.t)+' <span class="mu">'+d+'/'+g.items.length+'</span>'+(x?' <span class="tag">'+x+' '+t("abn")+'</span>':'')+'</summary>';
+its.forEach(function(it){h+=row(p,it)});h+='</details>'});
+if(!shown)h+='<p class="mu">✓ '+t("done")+'</p>';
+return h+'</div>'}
+function rf(){var p=g(S.id);if(!p)return;var ab=0,ms=0;
+SEC.forEach(function(s){K[s].forEach(function(gr){gr.items.forEach(function(it){if(isAb(p,it))ab++;if(!dn(p,it))ms++})})});
+document.querySelectorAll("[data-calc]").forEach(function(el){var x=calcv(p,el.dataset.calc);el.textContent=x==null?"—":x});
+document.querySelectorAll("[data-row]").forEach(function(el){el.classList.toggle("ab",isAb(p,IT[el.dataset.row]))});
+document.querySelectorAll("[data-pct]").forEach(function(el){el.textContent=pct(p,el.dataset.pct==="all"?null:el.dataset.pct)+"%"});
+document.querySelectorAll("[data-tp]").forEach(function(el){el.textContent=pct(p,el.dataset.tp)+"%"});
+document.querySelectorAll("[data-pb]").forEach(function(el){el.style.width=pct(p,el.dataset.pb==="all"?null:el.dataset.pb)+"%"});
+var a=document.getElementById("abc"),m=document.getElementById("msc");if(a)a.textContent=ab;if(m)m.textContent=ms}
+function keep(){var y=window.scrollY;render();window.scrollTo(0,y)}
+document.addEventListener("click",function(ev){var b=ev.target.closest("button");if(!b||S.view!=="detail")return;var d=b.dataset,p=g(S.id);if(!p)return;
+if(d.st){var e=ce(p,d.id);e.s=e.s===d.st?"":d.st;sv();keep()}
+else if(d.cm){S.cm[d.cm]=!S.cm[d.cm];keep()}
+else if(d.miss){S.miss=!S.miss;keep()}
+else if(d.newas){p.as.push({t:Date.now(),c:{}});p.cur=p.as.length-1;sv();keep()}
+else if(d.asi!==undefined){p.cur=+d.asi;sv();keep()}});
+document.addEventListener("input",function(ev){var el=ev.target,p=g(S.id);if(!p||S.view!=="detail")return;
+if(el.dataset.ci){ce(p,el.dataset.ci).v=el.value;sv();rf()}
+else if(el.dataset.cn){ce(p,el.dataset.cn).n=el.value;sv()}});
+document.addEventListener("toggle",function(ev){var d=ev.target;if(d.dataset&&d.dataset.g)S.o[d.dataset.g]=d.open},true);
+</script>
+<script>
+Object.assign(L.en,{I:'Insights',mAl:'Alerts',mMis:'Missing items',mPr:'Active problem list',mSm:'Clinical summary',mCo:'Considerations (not orders)',mVt:'Ventilator assessment',mCa:'Calculators',mTr:'Trends and comparison',mNt:'Progress note',mPd:'Print / PDF',lv3:'Critical',lv2:'Warning',lv1:'Attention',gen:'Generate note',cp:'Copy',conf:'Confirmed findings',susp:'Suspected (not confirmed)'});
+Object.assign(L.ar,{I:'التحليل',mAl:'التنبيهات',mMis:'البنود الناقصة',mPr:'قائمة المشكلات النشطة',mSm:'الملخص السريري',mCo:'اعتبارات (ليست أوامر)',mVt:'تقييم جهاز التنفس',mCa:'الحاسبات',mTr:'الاتجاهات والمقارنة',mNt:'ملاحظة التقدم',mPd:'طباعة / PDF',lv3:'حرج',lv2:'تحذير',lv1:'انتباه',gen:'إنشاء الملاحظة',cp:'نسخ',conf:'نتائج مؤكدة',susp:'مشتبه (غير مؤكد)'});
+var DF={},SEC_N={A:0,B:1,C:2,D:3,E:4,R:5},SN={N:'Normal',A:'Abnormal',X:'Not assessed',NA:'N/A'};S.ip=null;S.nt='';S.cl={};
+var Q={hr:'C:Heart rate',spo2:'B:SpO2',rr:'B:Respiratory rate and pattern|B:Respiratory rate',fio2:'B:FiO2',ph:'B:ABG pH',pco2:'B:ABG PaCO2',po2:'B:ABG PaO2',hco3:'B:ABG HCO3',lac:'B:ABG lactate|C:Lactate',temp:'E:Temperature',glu:'D:Bedside glucose',na:'C:Na|D:Sodium',k:'C:K',hb:'C:Hb|R:Hb',plt:'C:Platelets|R:Platelets',crt:'C:Capillary refill time',cuff:'B:ETT cuff pressure'};
+var FX={hr:'hr',spo2:'spo2',rr:'rr',fio2:'fio2',lac:'lac',temp:'temp',glu:'glu'};
+var T=[['spo2','SpO2','%','B',88,null,92,null,94,null],['rr','RR','/min','B',8,35,10,25,12,20],['pf','PaO2/FiO2','','B',100.1,null,200.1,null,300,null],['po2','PaO2','mmHg','B',50,null,60,null,null,null],['ph','pH','','B',7.2,7.6,7.3,7.5,7.35,7.45],['pco2','PaCO2','mmHg','B',20,80,30,50,35,45],['hco3','HCO3','mmol/L','B',10,null,15,32,22,26],['pplat','Plateau pressure','cmH2O','B',null,null,null,30,null,null],['dp','Driving pressure','cmH2O','B',null,null,null,15,null,null],['tvkg','VT','mL/kg PBW','B',null,null,null,10,null,8],['cuff','ETT cuff pressure','cmH2O','B',null,null,null,null,20,30],['hr','HR','/min','C',40,150,50,120,60,100],['map','MAP','mmHg','C',55,null,65,null,null,null],['sbp','SBP','mmHg','C',70,220,90,180,null,null],['crt','Capillary refill','s','C',null,null,null,4,null,3],['lac','Lactate','mmol/L','C',null,3.9,null,2,null,null],['uokg','Urine output','mL/kg/h','C',0.3,null,0.5,null,null,null],['hb','Hb','g/dL','C',5,null,7,null,null,null],['plt','Platelets','×10³/µL','C',20,null,50,null,100,null],['gcs','GCS','/15','D',9,null,13,null,15,null],['glu','Glucose','mg/dL','D',54,400,70,250,null,180],['na','Na','mmol/L','D',120,160,130,150,135,145],['k','K','mmol/L','D',2.5,6.5,3,5.5,3.5,5],['temp','Temperature','°C','E',32,40,35,38.3,36,37.8]];
+var TB={};T.forEach(r=>TB[r[0]]=r);
+var CRIT='Stridor;Partial or complete obstruction;Foreign body;Burns / inhalational injury;Tongue swelling;Paradoxical breathing;Central cyanosis;Tracheal deviation;Absent breath sounds;Subcutaneous emphysema;Seizures;Abdominal distension / suspected internal bleeding;Possible abdominal compartment syndrome'.split(';');
+var WARN='Airway patency;Gurgling;Blood, vomitus or secretions;Facial or neck swelling;Aspiration risk;Work of breathing;Accessory muscle use;Cardiac rhythm;Capillary refill time;Skin color, pallor and mottling;Peripheral cyanosis;Tissue perfusion;External bleeding;GI bleeding;Hematuria;Surgical drain bleeding;Wound bleeding;Focal neurological deficits;Abnormal posturing;Anisocoria;Delirium;Dehydration;Fluid overload;Guarding / rigidity;Auto-PEEP;Patient-ventilator synchrony;Circuit integrity;Thrombosis signs;DVT signs;Infection signs;Neck stiffness when indicated;Fever;Hypothermia;ETT position, depth and fixation;Tracheostomy position and patency;Catheter obstruction'.split(';');
+var BLEED=['External bleeding','GI bleeding','Hematuria','Surgical drain bleeding','Wound bleeding'];
+function nv(p,k){var v=null;Q[k].split('|').forEach(q=>{if(v!=null)return;var a=q.split(':');K[a[0]].forEach(g=>g.items.forEach(it=>{if(v==null&&it.l===a[1]){var x=cn(p,it.id);if(x!=null)v=x}}))});
+if(v==null&&FX[k]&&p.cur===p.as.length-1){var y=parseFloat((p.x||{})[FX[k]]);if(!isNaN(y))v=y}return v}
+function hv(p,k){var last=p.cur===p.as.length-1,x;
+if(['sbp','dbp','tv','peep','pplat','uo'].indexOf(k)>-1){x=cn(p,k);if(x==null&&last&&(k==='sbp'||k==='dbp')){var y=parseFloat((p.x||{})[k]);if(!isNaN(y))x=y}return x}
+if(k==='map'){var a=hv(p,'sbp'),b=hv(p,'dbp');return a&&b?Math.round((a+2*b)/3):null}
+if(k==='gcs'){x=calcv(p,'gcs');if(x!=null)return x;if(last){var q=p.x||{};if(+q.ge&&+q.gv&&+q.gm)return +q.ge+ +q.gv+ +q.gm}return null}
+if(k==='pbw')return pbwf(p);
+if(k==='tvkg'||k==='dp'||k==='uokg')return calcv(p,k);
+if(k==='pf'){var o=nv(p,'po2'),f=nv(p,'fio2');return o&&f?Math.round(o/(f/100)):null}
+if(k==='comp'){var v=hv(p,'tv'),pl=hv(p,'pplat'),pe=hv(p,'peep');return v&&pl!=null&&pe!=null&&pl>pe?+(v/(pl-pe)).toFixed(1):null}
+return nv(p,k)}
+function at(p,i,k){var o=p.cur;p.cur=i;var v=hv(p,k);p.cur=o;return v}
+function bd(q,v){var o=(a,b,x)=>(a!=null&&x<a)||(b!=null&&x>b);return o(q[4],q[5],v)?3:o(q[6],q[7],v)?2:o(q[8],q[9],v)?1:0}
+function lw(q,v){return((q[4]!=null&&v<q[4])||(q[6]!=null&&v<q[6])||(q[8]!=null&&v<q[8]))?'↓':'↑'}
+function ab(p,l){var f=false;SEC.forEach(s=>K[s].forEach(g=>g.items.forEach(it=>{if(it.l===l&&(ca(p).c[it.id]||{}).s==='A')f=true})));return f}
+function alerts(p){var r=[],oth=[];
+T.forEach(q=>{var v=hv(p,q[0]);if(v==null)return;var lv=bd(q,v);if(lv)r.push({lv:lv,s:q[3],t:q[1]+' '+v+' '+q[2]+' '+lw(q,v)})});
+SEC.forEach(s=>K[s].forEach(g=>g.items.forEach(it=>{var e=ca(p).c[it.id]||{};if(e.s!=='A')return;var lv=CRIT.indexOf(it.l)>-1?3:WARN.indexOf(it.l)>-1?2:1,tx=it.l+(e.n?' – '+e.n:'');if(lv>1)r.push({lv:lv,s:s,t:'Marked abnormal: '+tx});else oth.push(tx)})));
+if(oth.length)r.push({lv:1,s:'',t:'Other items marked abnormal ('+oth.length+'): '+oth.join('; ')});
+if(p.cur>0)[['gcs','GCS',-2],['map','MAP',-15],['spo2','SpO2',-4],['lac','Lactate',1],['hr','HR',25]].forEach(q=>{var a=at(p,p.cur-1,q[0]),b=hv(p,q[0]);if(a==null||b==null)return;var d=b-a;if((q[2]<0&&d<=q[2])||(q[2]>0&&d>=q[2]))r.push({lv:2,s:TB[q[0]][3],t:q[1]+' changed from '+a+' to '+b+' vs previous assessment'})});
+return r.sort((a,b)=>b.lv-a.lv||(SEC_N[a.s]==null?9:SEC_N[a.s])-(SEC_N[b.s]==null?9:SEC_N[b.s]))}
+function susp(p){var r=[],V=k=>hv(p,k),n=(k,f)=>{var x=V(k);return x!=null&&f(x)};
+if((n('map',x=>x<65)||n('sbp',x=>x<90))&&(n('lac',x=>x>2)||n('crt',x=>x>3)||ab(p,'Skin color, pallor and mottling')||ab(p,'Tissue perfusion')))r.push(['C','Possible circulatory shock / hypoperfusion: low blood pressure with a marker of hypoperfusion. Cause not established.']);
+var cnt=[n('hr',x=>x>90),n('rr',x=>x>20),n('lac',x=>x>2),ab(p,'Infection signs')].filter(Boolean).length;
+if((n('temp',x=>x>=38.3||x<36)||ab(p,'Fever')||ab(p,'Hypothermia'))&&cnt>=2)r.push(['E','Possible infection / sepsis: temperature abnormality with '+cnt+' supporting findings. Needs clinical and microbiological confirmation; source not established.']);
+if(n('spo2',x=>x<92)||n('po2',x=>x<60)||n('pf',x=>x<300))r.push(['B','Possible hypoxaemic respiratory failure / impaired oxygenation'+(V('pf')!=null?' (PaO2/FiO2 '+V('pf')+')':'')+'. Cause and ARDS criteria (timing, imaging, origin) not assessed here.']);
+var ph=V('ph'),pc=V('pco2'),hc=V('hco3');
+if(ph!=null&&ph<7.35){if(pc!=null&&pc>45)r.push(['B','Respiratory acidosis pattern (low pH with high PaCO2).']);if(hc!=null&&hc<22)r.push(['C','Metabolic acidosis pattern (low pH with low HCO3). Consider the anion gap.'])}
+if(ph!=null&&ph>7.45){if(pc!=null&&pc<35)r.push(['B','Respiratory alkalosis pattern (high pH with low PaCO2).']);if(hc!=null&&hc>26)r.push(['C','Metabolic alkalosis pattern (high pH with high HCO3).'])}
+if(n('gcs',x=>x<=8))r.push(['D','Depressed consciousness (GCS 8 or less): airway protection may be at risk. Cause not established.']);
+if(n('uokg',x=>x<0.5))r.push(['C','Possible oliguria / acute kidney injury risk. AKI not confirmed: creatinine trend not assessed here.']);
+if(n('pplat',x=>x>30)||n('dp',x=>x>15))r.push(['B','Possible injurious ventilation risk (high plateau or driving pressure).']);
+if(n('hb',x=>x<7)&&BLEED.some(l=>ab(p,l)))r.push(['C','Possible significant bleeding (low Hb with bleeding marked abnormal).']);
+if(CRIT.slice(0,5).some(l=>ab(p,l)))r.push(['A','Possible airway compromise (an airway threat is marked abnormal).']);
+return r.sort((a,b)=>SEC_N[a[0]]-SEC_N[b[0]])}
+function core(p){var m=[];[['hr','Heart rate'],['sbp','Blood pressure'],['spo2','SpO2'],['rr','Respiratory rate'],['temp','Temperature'],['gcs','GCS'],['glu','Glucose'],['lac','Lactate'],['ph','ABG pH'],['uo','Urine output']].forEach(q=>{if(hv(p,q[0])==null)m.push(q[1])});return m}
+function cons(p){var r=[],V=k=>hv(p,k),n=(k,f)=>{var x=V(k);return x!=null&&f(x)},A=(c,s)=>{if(c)r.push(s)};
+A(n('spo2',x=>x<92)||n('po2',x=>x<60),'Oxygenation: consider ABG, chest imaging (X-ray / lung ultrasound), and review of oxygen delivery or ventilator settings, airway position and circuit.');
+A(n('ph',x=>x<7.35||x>7.45)||n('pco2',x=>x<35||x>45),'Acid-base: consider repeating ABG after changes and interpreting it with the clinical picture; the anion gap calculator may help.');
+A(n('map',x=>x<65)||n('sbp',x=>x<90),'Hypotension: consider assessing volume status and fluid responsiveness, possible causes (bleeding, sepsis, cardiac, drugs or sedation), ECG and lactate trend; review current vasoactive and sedative therapy per local protocol.');
+A(n('lac',x=>x>2),'Raised lactate: consider repeating it to see the trend and looking for causes of hypoperfusion or infection.');
+A(n('gcs',x=>x<13),'Reduced consciousness: consider bedside glucose, electrolytes, ABG (CO2), sedative and opioid effect, and neuroimaging if there are focal signs or no explanation.');
+A(n('temp',x=>x>=38.3||x<36),'Temperature abnormality: consider reviewing possible sources (lines, wounds, chest, urine, abdomen) and cultures per your local sepsis pathway.');
+A(n('glu',x=>x<70||x>180),'Glucose outside range: consider a repeat bedside glucose and review of insulin and nutrition.');
+A(n('k',x=>x<3.5||x>5)||n('na',x=>x<135||x>145),'Electrolytes: consider repeating electrolytes and renal function; ECG if potassium is abnormal.');
+A(n('uokg',x=>x<0.5),'Low urine output: consider checking catheter patency, volume status, creatinine and urea trend, and nephrotoxic drugs.');
+A(n('pplat',x=>x>30)||n('dp',x=>x>15)||n('tvkg',x=>x>8),'Ventilation: consider reviewing tidal volume, PEEP, compliance and patient-ventilator interaction against your lung-protective protocol.');
+A(n('hb',x=>x<7)||BLEED.some(l=>ab(p,l)),'Bleeding / anaemia: consider source assessment, coagulation profile, repeat Hb and blood availability.');
+var m=core(p);A(m.length,'Documentation: core parameters not yet recorded: '+m.join(', ')+'.');return r}
+function summ(p){var V=k=>hv(p,k),u=(k,l,un)=>V(k)!=null?l+' '+V(k)+un:null,bp=V('sbp')!=null&&V('dbp')!=null?'BP '+V('sbp')+'/'+V('dbp')+' (MAP '+V('map')+')':null,
+vit=[u('hr','HR',' /min'),bp,u('rr','RR',' /min'),u('spo2','SpO2','%'),u('fio2','FiO2','%'),u('temp','Temp',' °C'),u('gcs','GCS','/15'),u('glu','glucose',' mg/dL'),u('lac','lactate',' mmol/L'),u('ph','pH',''),u('pco2','PaCO2',' mmHg'),u('po2','PaO2',' mmHg')].filter(Boolean);
+var s=p.age+'-year-old '+(p.sex==='F'?'female':'male')+(p.wt?', '+p.wt+' kg':'')+(p.ht?', '+p.ht+' cm':'')+(bmi(p)!=='—'?', BMI '+bmi(p):'')+'. ICU day '+day(p)+'. Diagnosis: '+(p.dx||'not recorded')+'. Medical history: '+(p.hx||'not recorded')+'.';
+s+=' Recorded in this assessment ('+fmtd(ca(p).t)+'): '+(vit.length?vit.join(', '):'no measurements')+'. Not recorded: '+(core(p).join(', ')||'no core parameters missing')+'.';
+var cf=alerts(p).filter(x=>x.lv>1);s+=' Confirmed abnormal findings: '+(cf.length?cf.map(x=>x.t).join('; '):'none flagged from recorded data')+'.';
+var sp=susp(p);return s+' Suspected (unconfirmed): '+(sp.length?sp.map(x=>x[1]).join(' '):'none suggested by recorded data')+'.'}
+function stt(p,l){var r='Not recorded';K.B.forEach(g=>g.items.forEach(it=>{if(it.l===l&&r==='Not recorded'){var e=ca(p).c[it.id]||{};if(e.s||e.n)r=(e.s?SN[e.s]:'')+(e.n?' – '+e.n:'')}}));return r}
+function vent(p){var rows=[['Tidal volume','tv','mL'],['Predicted body weight','pbw','kg'],['VT per kg PBW','tvkg','mL/kg'],['Respiratory rate','rr','/min'],['PEEP','peep','cmH2O'],['FiO2','fio2','%'],['Plateau pressure','pplat','cmH2O'],['Driving pressure','dp','cmH2O'],['Static compliance','comp','mL/cmH2O'],['PaO2/FiO2','pf',''],['ETT cuff pressure','cuff','cmH2O']],h='<table class="tt">';
+rows.forEach(r=>{var v=hv(p,r[1]),lv=TB[r[1]]&&v!=null?bd(TB[r[1]],v):0;h+='<tr><td>'+r[0]+'</td><td class="'+(lv?'v'+lv:'')+'">'+(v==null?'—':v+' '+r[2])+'</td></tr>'});
+['Ventilator mode','Patient-ventilator synchrony','Pressure and flow waveforms','Expiratory flow returning to zero','Auto-PEEP','Circuit integrity','Secretions and suction requirements'].forEach(l=>{var s=stt(p,l);h+='<tr><td>'+l+'</td><td class="'+(s.indexOf('Abnormal')===0?'v3':'')+'">'+esc(s)+'</td></tr>'});
+return h+'</table><p class="mu">Predicted body weight needs height and sex in the patient record. Values come only from this assessment.</p>'}
+var TP=[['hr','HR'],['map','MAP'],['spo2','SpO2'],['rr','RR'],['temp','Temp'],['gcs','GCS'],['lac','Lactate'],['ph','pH'],['pco2','PaCO2'],['glu','Glucose'],['uokg','UO mL/kg/h'],['fio2','FiO2'],['peep','PEEP'],['pplat','Pplat'],['dp','DP'],['na','Na'],['k','K'],['hb','Hb']];
+function spark(a){var v=a.filter(x=>x!=null);if(v.length<2)return'';var mn=Math.min(...v),r=Math.max(...v)-mn||1,pts=a.map((x,i)=>x==null?null:(i*60/(a.length-1)).toFixed(1)+','+(16-(x-mn)/r*14).toFixed(1)).filter(Boolean).join(' ');return '<svg width="62" height="18"><polyline points="'+pts+'" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>'}
+function trend(p){var n=p.as.length,ix=[],any=false;for(var i=Math.max(0,n-5);i<n;i++)ix.push(i);
+var h='<div style="overflow-x:auto"><table class="tt"><tr><th></th>'+ix.map(i=>'<th>'+fmtd(p.as[i].t)+'</th>').join('')+'<th>Δ</th><th></th></tr>';
+TP.forEach(r=>{var vs=ix.map(i=>at(p,i,r[0]));if(vs.every(x=>x==null))return;any=true;var nn=vs.filter(x=>x!=null),a=nn[nn.length-1],b=nn[nn.length-2],dl=nn.length>1?(a>b?'↑':a<b?'↓':'→'):'';
+h+='<tr><td>'+r[1]+'</td>'+vs.map(x=>'<td class="'+(x!=null&&TB[r[0]]?'v'+bd(TB[r[0]],x):'')+'">'+(x==null?'—':x)+'</td>').join('')+'<td>'+dl+'</td><td>'+spark(vs)+'</td></tr>'});
+return (any?h+'</table></div>':'<p class="mu">No recorded values yet.</p>')+(n<2?'<p class="mu">Add assessments (+ New assessment on a checklist tab) to compare over time.</p>':'')}
+function cc(p){var g=k=>{var x=S.cl[k];if(x===undefined)x=DF[k];x=parseFloat(x);return isNaN(x)?null:x},f=(x,d,u)=>x==null||!isFinite(x)?'—':(+x.toFixed(d))+' '+u,
+sb=g('sbp'),db=g('dbp'),w=g('wt'),h=g('ht'),sx=S.cl.sex||p.sex,pb=h?(sx==='F'?45.5:50)+0.91*(h-152.4):null,vt=g('vt'),pl=g('pplat'),pe=g('peep'),na=g('na'),ch=g('cl'),hc=g('hco3'),alb=g('alb'),gl=g('glu'),bu=g('bun'),om=g('osm'),fi=g('fin'),fo=g('fout'),R={},
+ag=na!=null&&ch!=null&&hc!=null?na-ch-hc:null,os=na!=null&&gl!=null&&bu!=null?2*na+gl/18+bu/2.8:null,bp=sb!=null&&db!=null;
+R.map=bp?f((sb+2*db)/3,0,'mmHg'):'—';R.pp=bp?f(sb-db,0,'mmHg'):'—';R.bmi=w&&h?f(w/Math.pow(h/100,2),1,'kg/m²'):'—';R.pbw=f(pb,1,'kg');
+R.vtkg=vt&&pb?f(vt/pb,1,'mL/kg'):'—';R.vtr=pb?Math.round(pb*4)+'–'+Math.round(pb*8)+' mL':'—';
+R.dp=pl!=null&&pe!=null?f(pl-pe,0,'cmH2O'):'—';R.comp=vt&&pl!=null&&pe!=null&&pl>pe?f(vt/(pl-pe),1,'mL/cmH2O'):'—';
+R.ag=f(ag,0,'mmol/L');R.agc=ag!=null&&alb!=null?f(ag+2.5*(4-alb),1,'mmol/L'):'—';R.osm=f(os,0,'mOsm/kg');R.og=os!=null&&om!=null?f(om-os,0,'mOsm/kg'):'—';R.fb=fi!=null&&fo!=null?f(fi-fo,0,'mL'):'—';return R}
+function calcHtml(p){DF={sbp:hv(p,'sbp'),dbp:hv(p,'dbp'),wt:p.wt,ht:p.ht,vt:hv(p,'tv'),pplat:hv(p,'pplat'),peep:hv(p,'peep'),na:hv(p,'na'),cl:'',hco3:hv(p,'hco3'),glu:hv(p,'glu')};var Z=cc(p),
+I=(k,l,u)=>'<div><label>'+l+(u?' ('+u+')':'')+'</label><input type="number" inputmode="decimal" step="any" data-cl="'+k+'" value="'+esc(S.cl[k]!==undefined?S.cl[k]:(DF[k]==null?'':DF[k]))+'"></div>',
+O=(k,l)=>'<div class="calc">'+l+': <b data-cr="'+k+'">'+Z[k]+'</b></div>',sx=S.cl.sex||p.sex;
+return '<div class="row">'+I('sbp','SBP','mmHg')+I('dbp','DBP','mmHg')+'</div>'+O('map','MAP')+O('pp','Pulse pressure')+
+'<div class="row">'+I('wt','Weight','kg')+I('ht','Height','cm')+'<div><label>Sex</label><select data-cl="sex"><option value="M"'+(sx==='M'?' selected':'')+'>M</option><option value="F"'+(sx==='F'?' selected':'')+'>F</option></select></div></div>'+O('bmi','BMI')+O('pbw','Predicted body weight')+
+'<div class="row">'+I('vt','Tidal volume','mL')+I('pplat','Plateau','cmH2O')+I('peep','PEEP','cmH2O')+'</div>'+O('vtkg','VT per kg PBW')+O('vtr','VT at 4–8 mL/kg PBW')+O('dp','Driving pressure')+O('comp','Static compliance')+
+'<div class="row">'+I('na','Na','mmol/L')+I('cl','Cl','mmol/L')+I('hco3','HCO3','mmol/L')+I('alb','Albumin (optional)','g/dL')+'</div>'+O('ag','Anion gap')+O('agc','Albumin-corrected anion gap')+
+'<div class="row">'+I('glu','Glucose','mg/dL')+I('bun','BUN','mg/dL')+I('osm','Measured osm (optional)','mOsm/kg')+'</div>'+O('osm','Calculated osmolality')+O('og','Osmolar gap')+
+'<div class="row">'+I('fin','Total intake','mL')+I('fout','Total output','mL')+'</div>'+O('fb','Net fluid balance')+'<p class="mu">Reference ranges vary by laboratory. Calculators do not store values.</p>'}
+function note(p){var a=ca(p),L_=['ICU DAILY PROGRESS NOTE','Assessment date/time: '+fmtd(a.t),'Patient ID: '+p.id+' | '+p.age+' y | '+(p.sex==='F'?'F':'M')+' | Wt '+(p.wt||'not recorded')+' kg | Ht '+(p.ht||'not recorded')+' cm | ICU day '+day(p),'Diagnosis: '+(p.dx||'not recorded'),'History: '+(p.hx||'not recorded'),''],
+NM={A:'A – AIRWAY',B:'B – BREATHING',C:'C – CIRCULATION',D:'D – DISABILITY',E:'E – EXPOSURE'};
+['A','B','C','D','E'].forEach(s=>{var vl=[],ab_=[],cm=[],pend=0;K[s].forEach(g=>g.items.forEach(it=>{var e=a.c[it.id]||{},x=val(p,it);if(x!=null)vl.push(it.l+' '+x+' '+it.u);if(e.s==='A')ab_.push(it.l);if(e.n)cm.push(it.l+': '+e.n);if(!dn(p,it))pend++}));
+L_.push(NM[s],'  Values: '+(vl.join('; ')||'none recorded'),'  Marked abnormal: '+(ab_.join('; ')||'none'));if(cm.length)L_.push('  Comments: '+cm.join('; '));L_.push('  Not documented: '+pend+' items','')});
+var rv=[];K.R.forEach(g=>g.items.forEach(it=>{var e=a.c[it.id]||{},x=val(p,it);if(e.s||x!=null||e.n)rv.push(it.l+(x!=null?' '+x+' '+it.u:'')+(e.s?' ['+SN[e.s]+']':'')+(e.n?' – '+e.n:''))}));
+L_.push('DAILY REVIEW','  '+(rv.join('; ')||'none documented'),'');
+var cf=alerts(p),sp=susp(p);
+L_.push('CONFIRMED ABNORMAL FINDINGS (recorded data, by priority)');cf.forEach((x,i)=>L_.push('  '+(i+1)+'. ['+SN_L(x.lv)+'] '+(x.s?x.s+' – ':'')+x.t));if(!cf.length)L_.push('  none flagged');
+L_.push('','SUSPECTED (NOT CONFIRMED)');sp.forEach(x=>L_.push('  - '+x[0]+': '+x[1]));if(!sp.length)L_.push('  none suggested');
+L_.push('','PLAN: to be completed by the treating clinician.','Generated from recorded data only; verify before use.');return L_.join('\n')}
+function SN_L(l){return l===3?'Critical':l===2?'Warning':'Attention'}
+function rep(p){var al_=alerts(p),sp=susp(p);return '<div class="prt"><h2>ICU Assistant – patient report</h2><p><b>'+esc(p.id)+'</b> · '+fmtd(ca(p).t)+'</p><h3>Clinical summary</h3><p>'+esc(summ(p))+'</p><h3>Alerts</h3><ul>'+(al_.map(x=>'<li>['+SN_L(x.lv)+'] '+(x.s?x.s+' – ':'')+esc(x.t)+'</li>').join('')||'<li>None flagged from recorded data</li>')+'</ul><h3>Suspected (not confirmed)</h3><ul>'+(sp.map(x=>'<li>'+x[0]+' – '+esc(x[1])+'</li>').join('')||'<li>None suggested</li>')+'</ul><h3>Trends</h3>'+trend(p)+(S.ip===p.id&&S.nt?'<h3>Progress note</h3><pre>'+esc(S.nt)+'</pre>':'')+'<p>Decision support only. Based on recorded data; nothing assumed. Not a medical device.</p></div>'}
+function sec_(k,title,body,open){var o=S.o['I'+k]===undefined?open:S.o['I'+k];return '<details class="g" data-g="I'+k+'"'+(o?' open':'')+'><summary>'+title+'</summary><div style="padding:0 12px 12px">'+body+'</div></details>'}
+function vIns(p){ca(p);if(S.ip!==p.id){S.ip=p.id;S.nt='';S.cl={}}
+var A=alerts(p),c=[0,0,0,0];A.forEach(x=>c[x.lv]++);var sp=susp(p),m=core(p);
+var pend=SEC.map(s=>{var n=0;K[s].forEach(g=>g.items.forEach(it=>{if(!dn(p,it))n++}));return '<button class="btn sec" style="margin:4px 0;padding:10px" data-gm="'+s+'">'+s+' · '+t(s)+' — '+n+' '+t('mis')+'</button>'}).join('');
+var tg=x=>'<span class="tag'+(x.lv===1?' ok':'')+'">'+t('lv'+x.lv)+'</span> ';
+return '<div class="card"><b>'+esc(p.id)+'</b> · '+fmtd(ca(p).t)+'<p class="mu" style="margin:6px 0 0">Decision support only. Built from recorded data; nothing is assumed. “Suspected” items are not diagnoses. Considerations are not orders.</p></div>'+
+sec_('al',t('mAl')+' <span class="mu">'+c[3]+' / '+c[2]+' / '+c[1]+'</span>',A.length?A.map(x=>'<div class="ci al'+x.lv+'">'+tg(x)+(x.s?'<b>'+x.s+'</b> ':'')+esc(x.t)+'</div>').join(''):'<p class="mu">No alerts from recorded data. No alerts is not the same as normal: check missing items.</p>',true)+
+sec_('mi',t('mMis'),(m.length?'<p><b>Core parameters not recorded:</b> '+m.join(', ')+'</p>':'<p class="mu">All core parameters have a recorded value.</p>')+pend,true)+
+sec_('pr',t('mPr'),'<b>'+t('conf')+'</b>'+(A.length?'<ol>'+A.map(x=>'<li>'+tg(x)+(x.s?x.s+' – ':'')+esc(x.t)+'</li>').join('')+'</ol>':'<p class="mu">None flagged from recorded data.</p>')+'<b>'+t('susp')+'</b>'+(sp.length?'<ul>'+sp.map(x=>'<li><b>'+x[0]+'</b> – '+esc(x[1])+'</li>').join('')+'</ul>':'<p class="mu">None suggested by recorded data.</p>'),true)+
+sec_('sm',t('mSm'),'<p>'+esc(summ(p))+'</p>',false)+
+sec_('co',t('mCo'),'<ul>'+(cons(p).map(x=>'<li>'+esc(x)+'</li>').join('')||'<li>Nothing suggested by recorded data.</li>')+'</ul><p class="mu">For clinician review only. No doses or orders are suggested.</p>',false)+
+sec_('vt',t('mVt'),vent(p),false)+sec_('ca',t('mCa'),calcHtml(p),false)+sec_('tr',t('mTr'),trend(p),false)+
+sec_('nt',t('mNt'),'<button class="btn" data-gn="1" style="margin:0 0 8px">'+t('gen')+'</button><textarea class="nt" data-nt="1">'+esc(S.nt)+'</textarea><button class="btn sec" data-cp="1">'+t('cp')+'</button>',false)+
+sec_('pd',t('mPd'),'<p>Prints a patient report: summary, alerts, suspected items, trends, and the progress note if you generated one. In the print dialog choose “Save as PDF”.</p><button class="btn" data-print="1">Print / Save as PDF</button>',false)}
+document.addEventListener('click',function(ev){var b=ev.target.closest('button');if(!b||S.view!=='detail')return;var d=b.dataset,p=g(S.id);if(!p)return;
+if(d.gm){S.tab=d.gm;S.miss=true;keep();window.scrollTo(0,0)}
+else if(d.gn){S.nt=note(p);keep()}
+else if(d.cp){var ta=document.querySelector('[data-nt]');try{navigator.clipboard.writeText(ta.value)}catch(e){}ta.select();try{document.execCommand('copy')}catch(e){}}});
+document.addEventListener('input',function(ev){var el=ev.target,p=g(S.id);if(!p||S.view!=='detail')return;
+if(el.dataset.cl){S.cl[el.dataset.cl]=el.value;var R=cc(p);document.querySelectorAll('[data-cr]').forEach(e=>{e.textContent=R[e.dataset.cr]})}
+else if(el.dataset.nt)S.nt=el.value});
+</script>
+<script>
+var DB=null,MODE='idb',SC={},LK=false,DEF=null,PERSIST=null,SAVEERR=false,LASTSAVE=0,lastSnap=0,tm=null,dt=null,hiddenAt=0;
+S.msg='';S.pend=null;S.draft=null;
+var enc=new TextEncoder(),dec=new TextDecoder();
+function x(a,b){return S.lang==='ar'?b:a}
+function idb(){return new Promise((res,rej)=>{var r=indexedDB.open('icu-assistant',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
+function kvGet(k){if(MODE==='ls')return Promise.resolve(JSON.parse(localStorage.getItem('icu_'+k)||'null'));return new Promise((res,rej)=>{var q=DB.transaction('kv').objectStore('kv').get(k);q.onsuccess=()=>res(q.result===undefined?null:q.result);q.onerror=()=>rej(q.error)})}
+function kvSet(k,v){if(MODE==='ls'){try{localStorage.setItem('icu_'+k,JSON.stringify(v));return Promise.resolve()}catch(e){return Promise.reject(e)}}return new Promise((res,rej)=>{var tx=DB.transaction('kv','readwrite');tx.objectStore('kv').put(v,k);tx.oncomplete=()=>res();tx.onerror=tx.onabort=()=>rej(tx.error)})}
+function dirty(){clearTimeout(tm);tm=setTimeout(flush,250)}
+function savePrefs(){kvSet('prefs',{lang:S.lang,theme:S.theme}).catch(()=>{})}
+function saveSC(){return kvSet('sec',SC)}
+async function flush(){clearTimeout(tm);tm=null;try{
+if(Date.now()-lastSnap>600000){var c=await kvGet('pts');if(c&&Array.isArray(c.pts))await kvSet('pts_prev',c);lastSnap=Date.now()}
+if(S.draft&&S.draft.id&&g(S.draft.id)){S.draft=null;await kvSet('draft',null)}
+await kvSet('pts',{pts:P,t:Date.now()});LASTSAVE=Date.now();SAVEERR=false}catch(e){SAVEERR=true}updNet()}
+function tob(u){var s='';for(var i=0;i<u.length;i+=8192)s+=String.fromCharCode.apply(null,u.subarray(i,i+8192));return btoa(s)}
+function fromb(s){var b=atob(s),u=new Uint8Array(b.length);for(var i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u}
+async function dkey(pw,salt){var k=await crypto.subtle.importKey('raw',enc.encode(pw),'PBKDF2',false,['deriveKey']);return crypto.subtle.deriveKey({name:'PBKDF2',salt:salt,iterations:250000,hash:'SHA-256'},k,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])}
+async function encrypt(obj,pw){var salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12)),k=await dkey(pw,salt),ct=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv:iv},k,enc.encode(JSON.stringify(obj))));return JSON.stringify({app:'icu-assistant',v:1,kdf:'PBKDF2-SHA256-250000',cipher:'AES-256-GCM',salt:tob(salt),iv:tob(iv),data:tob(ct)})}
+async function decrypt(txt,pw){var j=JSON.parse(txt);if(j.app!=='icu-assistant')throw new Error('not an ICU Assistant backup');var k=await dkey(pw,fromb(j.salt));return JSON.parse(dec.decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:fromb(j.iv)},k,fromb(j.data))))}
+async function pinHash(pin,salt){return tob(new Uint8Array(await crypto.subtle.deriveBits({name:'PBKDF2',salt:salt,iterations:150000,hash:'SHA-256'},await crypto.subtle.importKey('raw',enc.encode(pin),'PBKDF2',false,['deriveBits']),256)))}
+async function bioReg(){var c=await navigator.credentials.create({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)),rp:{name:'ICU Assistant'},user:{id:crypto.getRandomValues(new Uint8Array(16)),name:'local',displayName:'ICU Assistant user'},pubKeyCredParams:[{type:'public-key',alg:-7},{type:'public-key',alg:-257}],authenticatorSelection:{authenticatorAttachment:'platform',userVerification:'required',residentKey:'discouraged'},timeout:60000}});SC.cred=tob(new Uint8Array(c.rawId));await saveSC()}
+async function bioAuth(){await navigator.credentials.get({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)),allowCredentials:[{type:'public-key',id:fromb(SC.cred)}],userVerification:'required',timeout:60000}})}
+function updNet(){var on=navigator.onLine,n=document.getElementById('net'),b=document.getElementById('offb');if(!n)return;
+n.textContent=SAVEERR?'⚠ '+x('Save failed','فشل الحفظ'):(on?'● ':'○ ')+x(on?'Online':'Offline',on?'متصل':'غير متصل');
+b.hidden=on;b.textContent=x('Offline: everything works and is saved on this device.','غير متصل: كل شيء يعمل ويُحفظ على هذا الجهاز.')}
+function say(m){S.msg=m;render()}
+function showLock(){var el=document.getElementById('lock');if(!el){el=document.createElement('div');el.id='lock';document.body.appendChild(el)}
+el.style.display='flex';document.getElementById('app').style.visibility='hidden';
+el.innerHTML='<div class="card" style="width:min(340px,92vw);text-align:center"><h2>🔒 '+x('ICU Assistant is locked','التطبيق مقفل')+'</h2><input id="pin" type="password" inputmode="numeric" autocomplete="off" maxlength="8" placeholder="PIN" style="text-align:center;font-size:22px;letter-spacing:6px"><div id="lm" class="mu" style="min-height:22px;margin-top:6px"></div><button class="btn" id="un">'+x('Unlock','فتح')+'</button>'+(SC.cred&&window.PublicKeyCredential?'<button class="btn sec" id="ub">'+x('Use fingerprint / face','استخدم البصمة / الوجه')+'</button>':'')+'</div>';
+var p=document.getElementById('pin');document.getElementById('un').onclick=tryPin;p.onkeydown=e=>{if(e.key==='Enter')tryPin()};var ub=document.getElementById('ub');if(ub)ub.onclick=()=>bioAuth().then(unlock).catch(()=>lm(x('Fingerprint / face check failed.','فشل التحقق بالبصمة / الوجه.')))}
+function lm(m){var e=document.getElementById('lm');if(e)e.textContent=m}
+function unlock(){LK=false;var el=document.getElementById('lock');if(el)el.style.display='none';document.getElementById('app').style.visibility='';render()}
+async function tryPin(){var now=Date.now();if(SC.until&&now<SC.until){lm(x('Too many attempts. Try again in ','محاولات كثيرة. حاول بعد ')+Math.ceil((SC.until-now)/1000)+' s');return}
+var h=await pinHash(document.getElementById('pin').value,fromb(SC.salt));
+if(h===SC.hash){SC.fails=0;SC.until=0;await saveSC();unlock()}
+else{SC.fails=(SC.fails||0)+1;if(SC.fails>=5)SC.until=now+Math.min(900,30*Math.pow(2,SC.fails-5))*1000;await saveSC();document.getElementById('pin').value='';lm(x('Wrong PIN.','رمز خاطئ.')+' ('+SC.fails+')')}}
+function lockUI(){var el=document.getElementById('lock');if(LK){if(!el||el.style.display==='none')showLock()}else if(el){el.style.display='none';document.getElementById('app').style.visibility=''}}
+var _render=render;render=function(){_render();updNet();lockUI();var a=document.getElementById('app');if(S.view==='form'&&!S.id&&S.draft)a.innerHTML+='<div class="warn">'+x('Draft restored.','تم استرجاع المسودة.')+' <button class="cm" data-dd="1">'+x('Discard draft','تجاهل المسودة')+'</button></div>'};
+function vSet(){var on=navigator.onLine,sc=!!SC.hash,sa=matchMedia('(display-mode: standalone)').matches,
+cd=(h,b)=>'<div class="card"><h2>'+h+'</h2>'+b+'</div>',
+hasSW=navigator.serviceWorker&&navigator.serviceWorker.controller;
+var h=S.msg?'<div class="card" style="border-color:var(--pr)"><b>'+esc(S.msg)+'</b></div>':'';
+h+=cd(x('Status','الحالة'),'<p>'+(on?'● '+x('Online','متصل'):'○ '+x('Offline','غير متصل'))+'</p><p class="mu">'+x('Storage','التخزين')+': '+(MODE==='idb'?'IndexedDB':'localStorage (fallback)')+' · '+P.length+' '+x('patients','مرضى')+(LASTSAVE?' · '+x('last saved','آخر حفظ')+' '+new Date(LASTSAVE).toLocaleTimeString():'')+'</p><p class="mu">'+x('Offline cache','التخزين دون اتصال')+': '+(hasSW?x('active','يعمل'):x('not active yet (open once while online, then reload)','غير مفعّل بعد (افتح مرة مع الإنترنت ثم أعد التحميل)'))+'</p><p class="mu">'+x('Protected storage','تخزين محمي')+': '+(PERSIST?x('granted','ممنوح'):x('not granted: the browser may clear data if the phone runs very low on space','غير ممنوح: قد يمسح المتصفح البيانات عند امتلاء الهاتف'))+'</p>');
+h+=cd(x('Install','التثبيت'),sa?'<p>'+x('Running as an installed app.','يعمل كتطبيق مثبّت.')+'</p>':DEF?'<button class="btn" data-inst="1" style="margin:0">'+x('Install app','تثبيت التطبيق')+'</button>':'<p class="mu">'+x('In Chrome: tap ⋮ then “Install app” (or “Add to Home screen”).','في كروم: اضغط ⋮ ثم «تثبيت التطبيق» (أو «إضافة إلى الشاشة الرئيسية»).')+'</p>');
+h+=cd(x('Encrypted backup','نسخة احتياطية مشفرة'),'<label>'+x('Password (8+ characters, cannot be recovered)','كلمة المرور (8 أحرف فأكثر، لا يمكن استرجاعها)')+'</label><input id="bp" type="password" autocomplete="new-password"><button class="btn" data-exp="1">'+x('Export backup file','تصدير ملف النسخة')+'</button>'+
+'<label style="margin-top:16px">'+x('Restore from backup file','الاستعادة من ملف نسخة')+'</label><input id="rf" type="file" accept=".icubak,application/json,application/octet-stream"><label>'+x('Backup password','كلمة مرور النسخة')+'</label><input id="rp" type="password" autocomplete="off"><button class="btn sec" data-imp="1">'+x('Check backup file','فحص ملف النسخة')+'</button>'+
+(S.pend?'<button class="btn dg" data-rep="1">'+x('Replace current data with ','استبدال البيانات الحالية بـ ')+S.pend.n+' '+x('patients','مرضى')+'</button><p class="mu">'+x('Your current data is kept as an automatic snapshot first.','تُحفظ بياناتك الحالية كنسخة تلقائية أولاً.')+'</p>':'')+
+'<button class="btn sec" data-snap="1">'+x('Recover last automatic snapshot','استرجاع آخر نسخة تلقائية')+'</button>');
+h+=cd(x('PIN and biometrics','الرمز والبصمة'),'<p class="mu">'+x('The PIN locks the app screen. It does not encrypt data stored on the phone. If you forget it, the only way in is clearing the app data, which erases local records (restore from a backup).','الرمز يقفل شاشة التطبيق ولا يشفّر البيانات المخزنة على الهاتف. عند نسيانه تضطر لمسح بيانات التطبيق مما يمحو السجلات المحلية (استعدها من نسخة احتياطية).')+'</p>'+
+(sc?'<label>'+x('Current PIN','الرمز الحالي')+'</label><input id="cp" type="password" inputmode="numeric" maxlength="8">':'')+
+'<label>'+x('New PIN (4 to 8 digits)','رمز جديد (4 إلى 8 أرقام)')+'</label><input id="np" type="password" inputmode="numeric" maxlength="8"><button class="btn" data-setpin="1">'+x(sc?'Change PIN':'Set PIN',sc?'تغيير الرمز':'تعيين الرمز')+'</button>'+
+(sc?'<button class="btn sec" data-rmpin="1">'+x('Remove PIN','إزالة الرمز')+'</button>':'')+
+(sc&&window.PublicKeyCredential?(SC.cred?'<button class="btn sec" data-nobio="1">'+x('Turn off fingerprint / face unlock','إيقاف فتح البصمة / الوجه')+'</button>':'<button class="btn sec" data-bio="1">'+x('Enable fingerprint / face unlock','تفعيل فتح البصمة / الوجه')+'</button>'):''));
+return h}
+document.addEventListener('click',async function(ev){var b=ev.target.closest('button');if(!b)return;var d=b.dataset;
+if(b.id==='bs'){S.view='set';S.msg='';render();return}
+if(d.dd){S.draft=null;kvSet('draft',null);render();return}
+if(d.print){window.print();return}
+if(S.view!=='set')return;
+var V=id=>document.getElementById(id)?document.getElementById(id).value:'';
+try{
+if(d.inst&&DEF){DEF.prompt();await DEF.userChoice;DEF=null;render()}
+else if(d.exp){var pw=V('bp');if(pw.length<8){say(x('Use a password of at least 8 characters.','استخدم كلمة مرور من 8 أحرف على الأقل.'));return}
+await flush();var txt=await encrypt({pts:P,prefs:{lang:S.lang,theme:S.theme},t:Date.now()},pw),a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'application/octet-stream'}));a.download='icu-backup-'+new Date().toISOString().slice(0,10)+'.icubak';document.body.appendChild(a);a.click();a.remove();say(x('Backup file created. Keep the password safe: it cannot be recovered.','تم إنشاء ملف النسخة. احفظ كلمة المرور: لا يمكن استرجاعها.'))}
+else if(d.imp){var f=document.getElementById('rf').files[0],pw2=V('rp');if(!f||!pw2){say(x('Choose a backup file and enter its password.','اختر ملف النسخة وأدخل كلمة مرورها.'));return}
+var o=await decrypt(await f.text(),pw2);if(!o||!Array.isArray(o.pts))throw new Error('bad file');S.pend={pts:o.pts,n:o.pts.length};say(x('Backup decrypted: ','تم فك التشفير: ')+o.pts.length+' '+x('patients. Tap the red button to replace current data.','مرضى. اضغط الزر الأحمر لاستبدال البيانات الحالية.'))}
+else if(d.snap){var q=await kvGet('pts_prev');if(!q||!Array.isArray(q.pts))throw new Error(x('No automatic snapshot yet.','لا توجد نسخة تلقائية بعد.'));S.pend={pts:q.pts,n:q.pts.length};say(x('Snapshot found: ','تم العثور على نسخة: ')+q.pts.length+' '+x('patients. Tap the red button to use it.','مرضى. اضغط الزر الأحمر لاستخدامها.'))}
+else if(d.rep){var pd=S.pend;await kvSet('pts_prev',{pts:P,t:Date.now()});lastSnap=Date.now();P=pd.pts;S.pend=null;S.id=null;await flush();say(x('Data replaced: ','تم الاستبدال: ')+P.length+' '+x('patients.','مرضى.'))}
+else if(d.setpin){var np=V('np');if(!/^\d{4,8}$/.test(np)){say(x('PIN must be 4 to 8 digits.','يجب أن يكون الرمز من 4 إلى 8 أرقام.'));return}
+if(SC.hash&&await pinHash(V('cp'),fromb(SC.salt))!==SC.hash){say(x('Current PIN is wrong.','الرمز الحالي خاطئ.'));return}
+var s=crypto.getRandomValues(new Uint8Array(16));SC.salt=tob(s);SC.hash=await pinHash(np,s);SC.fails=0;SC.until=0;await saveSC();say(x('PIN saved. The app will lock when opened and after 30 seconds in the background.','تم حفظ الرمز. سيُقفل التطبيق عند فتحه وبعد 30 ثانية في الخلفية.'))}
+else if(d.rmpin){if(await pinHash(V('cp'),fromb(SC.salt))!==SC.hash){say(x('Current PIN is wrong.','الرمز الحالي خاطئ.'));return}SC={};await saveSC();say(x('PIN removed.','تمت إزالة الرمز.'))}
+else if(d.bio){await bioReg();say(x('Fingerprint / face unlock enabled. The PIN still works.','تم تفعيل البصمة / الوجه. الرمز ما زال يعمل.'))}
+else if(d.nobio){SC.cred=null;await saveSC();say(x('Fingerprint / face unlock turned off.','تم إيقاف البصمة / الوجه.'))}
+}catch(e){say(x('Failed: ','فشل: ')+(e.name==='OperationError'?x('wrong password or damaged file.','كلمة مرور خاطئة أو ملف تالف.'):e.message))}});
+document.addEventListener('input',function(ev){var el=ev.target;if(S.view==='form'&&!S.id&&el.id&&el.id.indexOf('f_')===0){var d={};['id','age','sex','wt','ht','adm','dx','hx'].forEach(k=>{var e=document.getElementById('f_'+k);if(e)d[k]=e.value});S.draft=d;clearTimeout(dt);dt=setTimeout(()=>kvSet('draft',d).catch(()=>{}),400)}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){hiddenAt=Date.now();flush()}else if(SC.hash&&hiddenAt&&Date.now()-hiddenAt>30000){LK=true;showLock()}});
+addEventListener('pagehide',()=>flush());
+addEventListener('online',updNet);addEventListener('offline',updNet);
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();DEF=e;if(S.view==='set')render()});
+addEventListener('appinstalled',()=>{DEF=null});
+if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').then(()=>{if(S.view==='set')setTimeout(render,800)}).catch(()=>{}));
+async function boot(){try{DB=await idb()}catch(e){MODE='ls'}
+var rec=false;try{var pr=await kvGet('prefs');if(pr){S.lang=pr.lang||'en';S.theme=pr.theme||''}
+var d=await kvGet('pts');if(d&&Array.isArray(d.pts))P=d.pts;else{var q=await kvGet('pts_prev');if(q&&Array.isArray(q.pts)){P=q.pts;rec=true}}
+SC=(await kvGet('sec'))||{};S.draft=await kvGet('draft')}catch(e){}
+try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().then(r=>{PERSIST=r})}catch(e){}
+LK=!!SC.hash;if(rec){S.view='set';S.msg=x('Your main data could not be read. The last automatic snapshot was loaded.','تعذرت قراءة البيانات الرئيسية. تم تحميل آخر نسخة تلقائية.')}
+render();if(rec)flush();window.__ready=true}
+boot();
+</script>
+<script>
+function xx(a,b){return S.lang==='ar'?b:a}
+Object.assign(L.en,{X:'Systems',L:'Labs',M:'Imaging',Rx:'Meds'});Object.assign(L.ar,{X:'الأجهزة',L:'المختبر',M:'الأشعة',Rx:'الأدوية'});
+/* ---- systems exam: reuse checklist engine ---- */
+D.X=['Cardiovascular system::Heart rate and rhythm;Systolic BP|mmHg;Diastolic BP|mmHg;MAP|mmHg|65-110;Peripheral pulses;Pulse symmetry;Capillary refill time|s|0-3;JVP|cm;Heart sound S1;Heart sound S2;Heart sound S3;Heart sound S4;Murmurs;Pericardial rub;Peripheral edema;Signs of peripheral hypoperfusion;Signs of pulmonary congestion;Signs of systemic congestion;Signs of DVT;Cardiac examination findings',
+'Respiratory system::Respiratory rate and pattern|/min|12-20;Chest shape and symmetry;Chest expansion;Tracheal position;Percussion findings;Air entry bilaterally;Wheezes;Crackles;Bronchial breathing;Pleural rub;Signs of respiratory distress;Oxygen requirement|L/min;Ventilator status and settings;Respiratory examination findings',
+'Neurological system::Consciousness and orientation;GCS Eye (E)|/4;GCS Verbal (V)|/5;GCS Motor (M)|/6;GCS total|/15|9-15;Pupil size right|mm;Pupil size left|mm;Pupil symmetry;Pupil light reaction;Cranial nerve examination;Motor power right upper limb|/5;Motor power left upper limb|/5;Motor power right lower limb|/5;Motor power left lower limb|/5;Muscle tone;Reflexes;Sensory examination;Plantar response;Signs of meningeal irritation;Seizure activity;Delirium assessment;RASS|score;Pain assessment|score',
+'Gastrointestinal and abdominal system::Abdominal distension;Inspection and surgical scars;Bowel sounds;Superficial tenderness;Deep tenderness;Guarding;Rigidity;Organomegaly;Ascites;Signs of peritonitis;Bowel movement and last stool;Vomiting;Feeding tolerance;NG tube findings and output|mL;Stoma;Abdominal drains|mL',
+'Renal and genitourinary system::Urine output|mL/h;Hourly urine output|mL/kg/h|0.5-99;24-hour urine output|mL;Urine color and appearance;Hematuria;Catheter patency;Bladder distension;Fluid balance (24 h)|mL;Signs of fluid overload;Signs of dehydration;Dialysis access;RRT status',
+'Musculoskeletal system::Limb deformities;Joint swelling;Joint tenderness;Range of motion;Muscle strength;Signs of compartment syndrome;Limb perfusion;Pressure-related injuries',
+'Skin and soft tissue::Skin color;Skin temperature;Rash;Petechiae and purpura;Bruising;Cellulitis;Wounds and surgical sites;Pressure ulcers (site and stage in comment);Edema;Skin integrity',
+'Endocrine and metabolic::Blood glucose|mg/dL|70-180;Hypoglycemic episodes;Hyperglycemic episodes;Insulin therapy;Signs of thyroid dysfunction;Electrolyte disturbances;Acid-base abnormalities;Endocrine examination findings'];
+SEC.push('X');Object.assign(SEC_N,{X:6,L:7,M:8,Rx:9});
+K.X=D.X.map(function(gs,gi){var q=gs.split('::');return{t:q[0],gi:gi,items:q[1].split(';').map(function(x,ii){var f=x.split('|'),r=f[2]||'',m=r.split('-'),it={l:f[0],u:f[1]||'',key:'',calc:false,id:'X'+gi+'_'+ii};if(r){it.lo=+m[0];it.hi=+m[1]}IT[it.id]=it;return it})}});
+CRIT.push('Signs of peritonitis','Signs of compartment syndrome','Signs of meningeal irritation','Seizure activity');WARN.push('Signs of peripheral hypoperfusion','Signs of DVT','Signs of respiratory distress');
+/* ---- labs ---- */
+var LTS='CBC|hb|Hemoglobin|g/dL|12|17.5|7|20\nCBC|hct|Hematocrit|%|36|52|20|60\nCBC|wbc|WBC|×10³/µL|4|11|2|30\nCBC|neu|Neutrophils|%|40|75||\nCBC|lym|Lymphocytes|%|20|45||\nCBC|plt|Platelets|×10³/µL|150|450|20|1000\nCBC|mcv|MCV|fL|80|100||\nRenal function|urea|Urea|mg/dL|15|45||200\nRenal function|cr|Creatinine|mg/dL|0.6|1.3||5\nRenal function|egfr|eGFR (calculated)|mL/min/1.73m²|90|||\nRenal function|crcl|Creatinine clearance (calculated)|mL/min|90|||\nElectrolytes and metabolic profile|na|Sodium|mmol/L|135|145|120|160\nElectrolytes and metabolic profile|k|Potassium|mmol/L|3.5|5|2.5|6.5\nElectrolytes and metabolic profile|cl|Chloride|mmol/L|98|107|80|120\nElectrolytes and metabolic profile|hco3|Bicarbonate|mmol/L|22|26|10|40\nElectrolytes and metabolic profile|ca|Calcium (total)|mg/dL|8.5|10.5|6.5|13\nElectrolytes and metabolic profile|ica|Calcium (ionized)|mmol/L|1.12|1.32|0.8|1.6\nElectrolytes and metabolic profile|mg|Magnesium|mg/dL|1.7|2.2|1|4.9\nElectrolytes and metabolic profile|po4|Phosphate|mg/dL|2.5|4.5|1|8\nElectrolytes and metabolic profile|glu|Glucose|mg/dL|70|140|40|500\nElectrolytes and metabolic profile|alb|Albumin|g/dL|3.5|5||\nElectrolytes and metabolic profile|tp|Total protein|g/dL|6|8.3||\nLiver function|ast|AST|U/L|10|40||\nLiver function|alt|ALT|U/L|7|56||\nLiver function|alp|ALP|U/L|44|147||\nLiver function|ggt|GGT|U/L|9|48||\nLiver function|tbil|Total bilirubin|mg/dL|0.1|1.2||\nLiver function|dbil|Direct bilirubin|mg/dL|0|0.3||\nLiver function|alb|Albumin|g/dL|3.5|5||\nLiver function|inr|INR|ratio|0.8|1.2||5\nABG and acid-base|ph|pH||7.35|7.45|7.2|7.6\nABG and acid-base|pco2|PaCO2|mmHg|35|45|20|70\nABG and acid-base|po2|PaO2|mmHg|80|100|40|\nABG and acid-base|hco3|HCO3|mmol/L|22|26|10|40\nABG and acid-base|be|Base excess|mmol/L|-2|2|-10|10\nABG and acid-base|lac|Lactate|mmol/L|0.5|2||4\nABG and acid-base|sao2|SaO2|%|94|100|85|\nABG and acid-base|ag|Anion gap (calculated)|mmol/L|8|12||\nCoagulation|pt|PT|s|11|13.5||\nCoagulation|inr|INR|ratio|0.8|1.2||5\nCoagulation|aptt|aPTT|s|25|35||100\nCoagulation|fib|Fibrinogen|mg/dL|200|400|100|\nCoagulation|ddim|D-dimer|mg/L FEU|0|0.5||\nCardiac markers|trop|Troponin (assay-specific: set your range)|ng/L|0|14||\nCardiac markers|ckmb|CK-MB|ng/mL|0|5||\nCardiac markers|bnp|BNP|pg/mL|0|100||\nCardiac markers|ntbnp|NT-proBNP|pg/mL|0|125||\nInflammatory and infection markers|crp|CRP|mg/L|0|10||\nInflammatory and infection markers|pct|Procalcitonin|ng/mL|0|0.5||\nInflammatory and infection markers|esr|ESR|mm/h|0|20||\nInflammatory and infection markers|bcx|Blood cultures|txt|||\nInflammatory and infection markers|ucx|Urine cultures|txt|||\nInflammatory and infection markers|rcx|Respiratory cultures|txt|||\nInflammatory and infection markers|micro|Other microbiology|txt|||\nOther investigations|tsh|TSH|mIU/L|0.4|4||\nOther investigations|ft4|Free T4|ng/dL|0.8|1.8||\nOther investigations|hba1c|HbA1c|%|4|5.6||\nOther investigations|osm|Osmolality|mOsm/kg|275|295||\nOther investigations|ua|Urine analysis|txt|||\nOther investigations|una|Urine sodium|mmol/L||||\nOther investigations|uk|Urine potassium|mmol/L||||';
+var LT=LTS.split('\n').map(l=>{var f=l.split('|');return{g:f[0],k:f[1],n:f[2],u:f[3],lo:f[4],hi:f[5],cl:f[6],ch:f[7]}}),LTK={},LGR=[],CALC={egfr:1,crcl:1,ag:1};
+LT.forEach(r=>{if(!LTK[r.k])LTK[r.k]=r;if(LGR.indexOf(r.g)<0)LGR.push(r.g)});
+function nn(v){return v===''||v==null||isNaN(+v)?null:+v}
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,6)}
+function dtv(ms){if(!ms)return'';return new Date(ms-new Date(ms).getTimezoneOffset()*6e4).toISOString().slice(0,16)}
+function tst(p,k){return LTK[k]||(p.ct||[]).filter(c=>c.id===k).map(c=>({g:'Other investigations',k:c.id,n:c.n||'(unnamed test)',u:c.u||'',lo:c.lo,hi:c.hi,cl:'',ch:''}))[0]}
+function alltests(p){return Object.keys(LTK).map(k=>LTK[k]).concat((p.ct||[]).map(c=>tst(p,c.id)))}
+function rng(p,t){var c=(p.cr||{})[t.k]||[],pk=(i,d)=>c[i]!==undefined&&c[i]!==''?nn(c[i]):nn(d);return[pk(0,t.lo),pk(1,t.hi),pk(2,t.cl),pk(3,t.ch)]}
+function lr(p,k){return(p.lab||[]).filter(r=>r.k===k).sort((a,b)=>a.t-b.t)}
+function lfl(r,v){if(v==null)return'';if((r[2]!=null&&v<r[2])||(r[3]!=null&&v>r[3]))return'C';if((r[0]!=null&&v<r[0])||(r[1]!=null&&v>r[1]))return'A';return''}
+function ldist(r,v){return r[0]!=null&&v<r[0]?r[0]-v:r[1]!=null&&v>r[1]?v-r[1]:0}
+function labAt(p,k){if(!LTK[k]||LTK[k].u==='txt')return null;var last=p.cur===p.as.length-1,cut=last?Date.now():p.as[p.cur+1].t,x=null;lr(p,k).forEach(r=>{if(r.t<=cut&&r.t>=cut-864e5&&nn(r.v)!=null)x=+r.v});return x}
+function latnum(p,k){var x=null;lr(p,k).forEach(r=>{if(nn(r.v)!=null)x=+r.v});return x}
+var _nv=nv;nv=function(p,k){if(!Q[k])return LTK[k]?labAt(p,k):null;var v=_nv(p,k);return v==null?labAt(p,k):v};
+function lcalc(p,k){var cr=latnum(p,'cr');
+if(k==='egfr'){if(cr==null||!p.age)return null;var f=p.sex==='F',kp=f?0.7:0.9,a=f?-0.241:-0.302;return Math.round(142*Math.pow(Math.min(cr/kp,1),a)*Math.pow(Math.max(cr/kp,1),-1.2)*Math.pow(0.9938,p.age)*(f?1.012:1))}
+if(k==='crcl'){if(cr==null||!p.age||!p.wt)return null;return Math.round((140-p.age)*p.wt/(72*cr)*(p.sex==='F'?0.85:1))}
+if(k==='ag'){var na=latnum(p,'na'),cl=latnum(p,'cl'),h=latnum(p,'hco3');return na!=null&&cl!=null&&h!=null?na-cl-h:null}return null}
+function ltr(p,t){var rs=lr(p,t.k).filter(r=>nn(r.v)!=null);if(rs.length<2)return'';var r=rng(p,t),a=ldist(r,+rs[rs.length-2].v),b=ldist(r,+rs[rs.length-1].v);return b>a?'worse':b<a?'better':''}
+function abg(p){var ph=labAt(p,'ph'),pc=labAt(p,'pco2'),hc=labAt(p,'hco3'),r=[];
+if(ph==null||pc==null||hc==null)return['Needs pH, PaCO2 and HCO3 recorded within 24 h.'];
+var ac=ph<7.35,al_=ph>7.45,ra=pc>45,rl=pc<35,ma=hc<22,ml=hc>26,s;
+if(ac)s=ra&&ma?'Mixed respiratory and metabolic acidosis pattern':ra?'Respiratory acidosis pattern':ma?'Metabolic acidosis pattern':'Acidaemia without a clear primary disorder from PaCO2/HCO3';
+else if(al_)s=rl&&ml?'Mixed respiratory and metabolic alkalosis pattern':rl?'Respiratory alkalosis pattern':ml?'Metabolic alkalosis pattern':'Alkalaemia without a clear primary disorder from PaCO2/HCO3';
+else s=(ra||rl)&&(ma||ml)?'Normal pH with abnormal PaCO2 and HCO3: possible mixed or compensated disorder':'No acid-base disturbance suggested by pH, PaCO2 and HCO3';
+r.push(s+'.');
+if(ac&&ma&&!ra){var e=1.5*hc+8;r.push('Expected PaCO2 for metabolic acidosis (Winter) '+(e-2).toFixed(0)+'–'+(e+2).toFixed(0)+' mmHg; measured '+pc+(pc>e+2?': higher, suggests an additional respiratory acidosis':pc<e-2?': lower, suggests an additional respiratory alkalosis':': compensation appears appropriate')+'.')}
+var na=labAt(p,'na'),cl=labAt(p,'cl'),alb=labAt(p,'alb');
+if(na!=null&&cl!=null){var ag=na-cl-hc,ac2=alb!=null?ag+2.5*(4-alb):null;r.push('Anion gap '+ag+(ac2!=null?' (albumin-corrected '+ac2.toFixed(1)+')':'')+(Math.max(ag,ac2==null?0:ac2)>12?': raised (reference about 8–12, varies by lab)':': not raised')+'.')}
+var po=labAt(p,'po2'),fi=nv(p,'fio2');if(po!=null&&fi){var pf=po/(fi/100);r.push('PaO2/FiO2 '+Math.round(pf)+(pf<300?': impaired oxygenation (not an ARDS diagnosis)':': not impaired')+'.')}
+return r}
+function lrow(p,t){var rs=lr(p,t.k),La=rs[rs.length-1],Pr=rs[rs.length-2],r=rng(p,t),txt=t.u==='txt',cal=CALC[t.k],v=cal?lcalc(p,t.k):(La&&!txt?nn(La.v):null),f=cal||txt?(cal?lfl(r,v):''):lfl(r,v),
+h='<div class="ci '+(f==='C'?'ab':f==='A'?'am':'')+'"><div class="cl"><b>'+esc(t.n)+'</b> <span class="mu">'+(txt?'':esc(t.u)+(r[0]!=null||r[1]!=null?' · '+(r[0]!=null?r[0]:'')+'–'+(r[1]!=null?r[1]:''):''))+'</span></div>';
+if(cal)h+=v==null?'<div class="mu">'+xx('Needs the required results (creatinine, age, sex, weight / Na, Cl, HCO3)','يلزم النتائج المطلوبة')+'</div>':'<div><b class="'+(f?'v'+(f==='C'?3:2):'')+'">'+v+'</b> '+esc(t.u)+' <span class="mu">'+xx('from latest results; not valid when creatinine is changing quickly','من آخر النتائج؛ غير صالح عند تغير الكرياتينين بسرعة')+'</span></div>';
+else if(!La)h+='<div class="mu">'+xx('No result recorded (not assumed normal)','لا توجد نتيجة (لا تُعتبر طبيعية)')+'</div>';
+else{h+='<div><b class="'+(f?'v'+(f==='C'?3:2):'')+'">'+esc(txt?(La.v||xx('(no text)','(بلا نص)')):La.v)+'</b> '+(txt?'<span class="tag'+(La.s==='Pending'?'':' ok')+'">'+La.s+'</span>':esc(t.u))+(f?' <span class="tag">'+(f==='C'?xx('CRITICAL','حرج'):xx('abnormal','غير طبيعي'))+(v<(r[0]!=null?r[0]:-1e9)?' ↓':' ↑')+'</span>':'')+' <span class="mu">'+fmtd(La.t)+'</span></div>';
+if(Pr&&!txt){var d=ltr(p,t);h+='<div class="mu">'+xx('Previous','السابق')+' '+esc(Pr.v)+' ('+fmtd(Pr.t)+') '+(+La.v>+Pr.v?'↑':+La.v<+Pr.v?'↓':'→')+(d?' · '+(d==='worse'?xx('worsening','يسوء'):xx('improving','يتحسن')):'')+' '+spark(rs.slice(-6).map(x=>nn(x.v)))+'</div>'}}
+if(!cal)h+='<div class="row" style="margin-top:6px;align-items:center"><input id="lv_'+t.k+'" '+(txt?'placeholder="'+xx('result text','نص النتيجة')+'"':'type="number" inputmode="decimal" step="any" placeholder="'+xx('new value','قيمة جديدة')+'"')+'>'+(txt?'<select id="ls_'+t.k+'"><option>Pending</option><option>Final</option></select>':'')+'<button class="btn sec" style="margin:0;width:auto;padding:10px 14px" data-ladd="'+t.k+'">+</button></div><button class="cm" data-lh="'+t.k+'">'+xx('History and ranges','السجل والمعايير')+' ('+rs.length+')</button>';
+if(S.lh[t.k]&&!cal){rs.slice().reverse().forEach(x=>{var o=' data-c="lab|'+x.id+'|';h+='<div class="row" style="margin-top:4px"><input'+o+'v"'+(txt?'':' type="number" step="any" data-num="1"')+' value="'+esc(x.v)+'"><input type="datetime-local"'+o+'t" data-dt="1" value="'+dtv(x.t)+'">'+(txt?'<select'+o+'s">'+['Pending','Final'].map(z=>'<option'+(x.s===z?' selected':'')+'>'+z+'</option>').join('')+'</select>':'')+'<button class="btn sec" style="margin:0;width:auto;padding:8px 12px" data-ldel="'+x.id+'">'+(S.dl===x.id?xx('Sure?','تأكيد؟'):'🗑')+'</button></div>'});
+if(!txt){var c=(p.cr||{})[t.k]||[];h+='<div class="mu" style="margin-top:6px">'+xx('Custom range for this patient: low · high · critical low · critical high','معيار مخصص: أدنى · أعلى · حرج أدنى · حرج أعلى')+'</div><div class="row">'+[0,1,2,3].map(i=>'<input type="number" step="any" data-cr="'+t.k+'|'+i+'" placeholder="'+(r[i]==null?'':r[i])+'" value="'+esc(c[i]===undefined?'':c[i])+'">').join('')+'</div>'}}
+return h+'</div>'}
+function vLab(p){p.lab=p.lab||[];S.lh=S.lh||{};
+var h='<div class="card"><h2>'+t('L')+'</h2><p class="mu">'+xx('Results are typed in manually. A missing result is never treated as normal. Ranges are generic adult values: edit them per test (History and ranges). Results older than 24 h are not used for alerts. Flags are automated and need clinician review.','تُدخل النتائج يدوياً. النتيجة الناقصة لا تُعتبر طبيعية. المعايير عامة للبالغين ويمكن تعديلها لكل فحص. النتائج الأقدم من 24 ساعة لا تُستخدم في التنبيهات. التنبيهات آلية وتحتاج مراجعة الطبيب.')+'</p><label>'+xx('Result date/time for new entries (empty = now)','تاريخ ووقت النتيجة (فارغ = الآن)')+'</label><input id="ldt" type="datetime-local"></div>';
+var ab_=abg(p);h+=sec_('lab',xx('Acid-base and oxygenation (automated interpretation)','الحمض والقاعدة والأكسجة (تفسير آلي)'),'<ul>'+ab_.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul><p class="mu">'+xx('Automated interpretation, not a diagnosis. Uses results from the last 24 h.','تفسير آلي وليس تشخيصاً. يستخدم نتائج آخر 24 ساعة.')+'</p>',true);
+LGR.forEach(g=>{var ts=LT.filter(r=>r.g===g).concat(g==='Other investigations'?(p.ct||[]).map(c=>tst(p,c.id)):[]);
+h+=sec_('lg'+g.replace(/\W/g,''),g+' <span class="mu">'+ts.filter(t=>CALC[t.k]?lcalc(p,t.k)!=null:lr(p,t.k).length).length+'/'+ts.length+'</span>',ts.map(t=>lrow(p,t)).join('')+(g==='Other investigations'?(p.ct||[]).map(c=>'<div class="ci"><b>'+xx('Custom test','فحص مخصص')+'</b><div class="row"><input data-c="ct|'+c.id+'|n" placeholder="'+xx('name','الاسم')+'" value="'+esc(c.n)+'"><input data-c="ct|'+c.id+'|u" placeholder="'+xx('unit','الوحدة')+'" value="'+esc(c.u)+'"></div><div class="row"><input type="number" step="any" data-num="1" data-c="ct|'+c.id+'|lo" placeholder="'+xx('low','أدنى')+'" value="'+esc(c.lo)+'"><input type="number" step="any" data-num="1" data-c="ct|'+c.id+'|hi" placeholder="'+xx('high','أعلى')+'" value="'+esc(c.hi)+'"></div></div>').join('')+'<button class="btn sec" data-lct="1">+ '+xx('Add custom test','إضافة فحص مخصص')+'</button>':''),g==='CBC')});
+return h}
+/* ---- imaging ---- */
+var IC={'X-ray':['Chest X-ray','Abdominal X-ray','Other X-ray'],'Ultrasound':['Abdominal ultrasound','Pelvic ultrasound','Renal ultrasound','Pleural ultrasound','Lung ultrasound','Focused cardiac ultrasound'],'Echocardiography':['Echocardiography'],'CT':['CT brain','CT chest','CT abdomen and pelvis','CT pulmonary angiography','Other CT'],'MRI':['Brain MRI','Spine MRI','Other MRI'],'Other diagnostics':['ECG','EEG','Endoscopy','Bronchoscopy','Vascular Doppler','Other investigation']};
+function FD(c,o,f,l,ty,op){var a=' data-c="'+c+'|'+o.id+'|'+f+'"',h='<label>'+l+'</label>';
+if(ty==='s')return h+'<select'+a+'>'+op.map(x=>'<option'+((o[f]||op[0])===x?' selected':'')+'>'+x+'</option>').join('')+'</select>';
+if(ty==='a')return h+'<textarea'+a+'>'+esc(o[f])+'</textarea>';
+if(ty==='d')return h+'<input type="datetime-local" data-dt="1"'+a+' value="'+dtv(o[f])+'">';
+if(ty==='D')return h+'<input type="date"'+a+' value="'+esc(o[f])+'">';
+return h+'<input'+(ty==='n'?' type="number" inputmode="decimal" step="any" data-num="1"':'')+a+' value="'+esc(o[f])+'">'}
+var ECO=[['e_lvef','LVEF (%)','n'],['e_rv','RV function','t'],['e_ch','Chamber dimensions','t'],['e_valve','Valvular abnormalities','t'],['e_rwma','Regional wall motion abnormalities','t'],['e_pe','Pericardial effusion','t'],['e_ivc','IVC assessment','t'],['e_pasp','Estimated pulmonary pressure (mmHg)','n'],['e_dd','Diastolic function','t'],['e_oth','Other findings','t']];
+function vImg(p){p.img=p.img||[];
+var h='<div class="card"><h2>'+t('M')+'</h2><p class="mu">'+xx('Enter only what an actual report or a physician interpretation states. Nothing here is generated. Attachments stay on this device (max 5 MB each).','أدخل فقط ما يذكره تقرير فعلي أو تفسير الطبيب. لا شيء هنا يُولَّد تلقائياً. المرفقات تبقى على هذا الجهاز (5 ميغابايت كحد أقصى).')+'</p><label>'+xx('Category','الفئة')+'</label><select id="ncat">'+Object.keys(IC).map(c=>'<option>'+c+'</option>').join('')+'</select><button class="btn" data-iadd="1">+ '+xx('Add study','إضافة فحص')+'</button></div>';
+p.img.slice().sort((a,b)=>b.t-a.t).forEach(s=>{var k='img_'+s.id,op=S.o[k]===undefined?S.newi===s.id:S.o[k];
+h+='<details class="g" data-g="'+k+'"'+(op?' open':'')+'><summary>'+esc(s.type)+' · '+fmtd(s.t)+' <span class="tag'+(s.st==='Completed'?' ok':'')+'">'+s.st+'</span> <span class="tag'+(s.rv==='Critical'||s.rv==='Abnormal'?'':' ok')+'">'+(s.rv||'Not reviewed')+'</span></summary><div style="padding:0 12px 12px">'+
+FD('img',s,'cat','Category','s',Object.keys(IC))+FD('img',s,'type','Study type','s',IC[s.cat]||[s.type])+FD('img',s,'t','Date and time','d')+FD('img',s,'ind','Clinical indication','t')+FD('img',s,'st','Status','s',['Pending','Completed'])+
+(s.cat==='Echocardiography'?ECO.map(e=>FD('img',s,e[0],e[1],e[2])).join(''):'')+FD('img',s,'find','Main findings (from the report)','a')+FD('img',s,'imp','Impression (from the report)','a')+FD('img',s,'cmp','Comparison with previous studies','a')+FD('img',s,'rv','Clinician review','s',['Not reviewed','Normal','Abnormal','Critical'])+
+'<label>'+xx('Image or report attachment','مرفق صورة أو تقرير')+'</label>'+(s.att?'<div>'+esc(s.att.name)+' <button class="cm" data-aopen="'+s.id+'">'+xx('Open','فتح')+'</button> <button class="cm" data-adel="'+s.id+'">'+xx('Remove','إزالة')+'</button></div>':'')+'<input type="file" data-att="'+s.id+'" accept="image/*,application/pdf">'+
+'<button class="btn dg" data-idel="'+s.id+'">'+(S.dl===s.id?xx('Tap again to delete','اضغط مرة أخرى للحذف'):xx('Delete study','حذف الفحص'))+'</button></div></details>'});
+if(!p.img.length)h+='<p class="mu empty">'+xx('No studies recorded.','لا توجد فحوص.')+'</p>';return h}
+var attdb=null;function attOpen(){return attdb?Promise.resolve(attdb):new Promise((res,rej)=>{var r=indexedDB.open('icu-att',1);r.onupgradeneeded=()=>r.result.createObjectStore('a');r.onsuccess=()=>{attdb=r.result;res(attdb)};r.onerror=()=>rej(r.error)})}
+function attOp(m,k,v){return attOpen().then(d=>new Promise((res,rej)=>{var tx=d.transaction('a',m==='get'?'readonly':'readwrite'),st=tx.objectStore('a'),q=m==='get'?st.get(k):m==='put'?st.put(v,k):st.delete(k);q.onsuccess=()=>res(q.result);tx.onerror=()=>rej(tx.error)}))}
+/* ---- medications ---- */
+var MG=[['A','Antibiotics and antifungals','Culture and sensitivity'],['B','Cardiovascular medications','MAP target / response'],['C','Sedation and analgesia','Target RASS / pain score'],['D','Respiratory medications','Respiratory note'],['E','Renal and electrolyte medications','Electrolyte / renal note'],['F','Gastrointestinal and nutrition-related','Nutrition / GI note'],['G','Endocrine medications','Glucose / endocrine note'],['H','Other medications','Note']];
+var DL={hr:'insulin,heparin,enoxaparin,warfarin,apixaban,rivaroxaban,dabigatran,norepinephrine,noradrenaline,epinephrine,adrenaline,vasopressin,dopamine,dobutamine,milrinone,propofol,midazolam,morphine,fentanyl,ketamine,rocuronium,vecuronium,atracurium,cisatracurium,potassium chloride,kcl,magnesium sulfate,amiodarone,digoxin,phenytoin,colistin,gentamicin,amikacin,vancomycin,methotrexate,tacrolimus,cyclosporine,nitroprusside,nitroglycerin,labetalol,esmolol',
+rn:'enoxaparin,vancomycin,gentamicin,amikacin,tobramycin,meropenem,imipenem,piperacillin,cefepime,ceftazidime,ciprofloxacin,levofloxacin,fluconazole,acyclovir,aciclovir,colistin,digoxin,morphine,gabapentin,pregabalin,metformin,apixaban,rivaroxaban,dabigatran,trimethoprim,sulfamethoxazole,ampicillin,amoxicillin,famotidine,midazolam,levetiracetam',
+hp:'paracetamol,acetaminophen,amiodarone,voriconazole,fluconazole,ketoconazole,phenytoin,valproate,midazolam,morphine,fentanyl,propofol,rifampicin,isoniazid,methotrexate,atorvastatin,simvastatin,tigecycline,labetalol',
+ac:'heparin,enoxaparin,warfarin,apixaban,rivaroxaban,dabigatran,fondaparinux,dalteparin',ap:'aspirin,clopidogrel,ticagrelor,prasugrel',
+nt:'gentamicin,amikacin,tobramycin,vancomycin,colistin,ibuprofen,diclofenac,ketorolac,naproxen,lisinopril,enalapril,captopril,ramipril,losartan,valsartan,amphotericin,tacrolimus,cyclosporine',
+sed:'propofol,midazolam,lorazepam,diazepam,dexmedetomidine,ketamine,morphine,fentanyl,remifentanil,haloperidol,quetiapine,olanzapine,phenobarbital',
+hyp:'amlodipine,nifedipine,metoprolol,bisoprolol,carvedilol,atenolol,lisinopril,enalapril,captopril,ramipril,losartan,valsartan,furosemide,spironolactone,hydrochlorothiazide,nitroglycerin,nitroprusside,labetalol,propofol,midazolam,dexmedetomidine,fentanyl,morphine',
+brd:'metoprolol,bisoprolol,carvedilol,atenolol,esmolol,amiodarone,digoxin,dexmedetomidine,diltiazem,verapamil',
+kh:'potassium chloride,kcl,spironolactone,lisinopril,enalapril,captopril,ramipril,losartan,valsartan,trimethoprim,heparin',
+kl:'furosemide,insulin,salbutamol,albuterol,hydrochlorothiazide,hydrocortisone,dexamethasone,prednisolone,amphotericin',
+ins:'insulin,glibenclamide,glyburide,gliclazide,glimepiride',met:'metformin'};
+var ALG={penicillin:'penicillin,amoxicillin,ampicillin,piperacillin,flucloxacillin,cloxacillin,tazocin,augmentin,clavulan',cephalosporin:'cef,ceph',sulfa:'sulfamethoxazole,sulfa,co-trimoxazole,bactrim',nsaid:'ibuprofen,diclofenac,ketorolac,naproxen,aspirin'};function alx(a){var r=[a];Object.keys(ALG).forEach(k=>{if(a.indexOf(k)>-1)r=r.concat(ALG[k].split(','))});return r}
+function mact(p){return(p.med||[]).filter(m=>(m.st||'Active')==='Active')}
+function mtx(m){return((m.gen||'')+' '+(m.brand||'')+' '+(m.cls||'')).toLowerCase()}
+function mh(m,k){var s=mtx(m);return DL[k].split(',').some(w=>s.indexOf(w)>-1)}
+function mnm(m){return m.gen||m.brand||'(unnamed)'}
+function mdays(m){if(!m.start)return null;var act=(m.st||'Active')==='Active'||m.st==='Held',e=m.stop&&!act?new Date(m.stop):new Date();return Math.floor((e-new Date(m.start))/864e5)+1}
+function medReview(p){var r=[],A=mact(p),V=k=>hv(p,k),add=(lv,k,tx)=>r.push({lv:lv,k:k,t:tx}),names=(k)=>A.filter(m=>mh(m,k)).map(mnm),seen={},cls={};
+A.forEach(m=>{var k=(m.gen||'').trim().toLowerCase();if(k){if(seen[k])add(2,'Duplicate','Same drug documented active more than once: '+mnm(m));seen[k]=1}var c=(m.cls||'').trim().toLowerCase();if(c)(cls[c]=cls[c]||[]).push(mnm(m))});
+Object.keys(cls).forEach(c=>{if(cls[c].length>1)add(1,'Possible duplicate class',cls[c].join(' + ')+' ('+c+')')});
+var al=(p.alg||'').toLowerCase().split(/[,;\n]/).map(s=>s.trim()).filter(s=>s.length>2),eg=lcalc(p,'egfr'),cc_=lcalc(p,'crcl'),low=(eg!=null&&eg<60)||(cc_!=null&&cc_<60);
+A.forEach(m=>{var s=mtx(m),n=mnm(m);al.forEach(a=>{var hit=alx(a).filter(w=>s.indexOf(w)>-1);if(hit.length)add(3,'Allergy','Documented allergy “'+a+'” matches '+n+(hit[0]===a?' (text match)':' (same drug group: '+hit[0]+')')+': verify')});
+if(mh(m,'hr'))add(1,'High-risk medication',n);
+if(mh(m,'rn'))add(low?2:1,'Renal dose review',n+(low?' (eGFR '+eg+' / CrCl '+cc_+')':': no reduced kidney function documented, check dose against current renal function')+(m.rn?'. Documented: '+m.rn:''));
+if(mh(m,'hp'))add(1,'Hepatic dose review',n);
+if(!(m.ind||'').trim())add(1,'No documented indication',n);
+if(m.grp==='A'){var d=mdays(m);if(d==null)add(1,'Antimicrobial',n+': start date not documented');else if(d>7)add(2,'Antimicrobial duration',n+' day '+d+(m.rev?', planned review '+m.rev:': no planned review date documented'));else if(!m.rev)add(1,'Antimicrobial',n+' day '+d+': no planned review date documented')}
+if(mh(m,'ac')){var mk=[],pl=V('plt'),hb=V('hb'),ir=V('inr')!=null?V('inr'):labAt(p,'inr');if(pl!=null&&pl<100)mk.push('platelets '+pl);if(hb!=null&&hb<7)mk.push('Hb '+hb);if(ir!=null&&ir>1.5)mk.push('INR '+ir);BLEED.forEach(l=>{if(ab(p,l))mk.push(l+' marked abnormal')});add(2,'Anticoagulation review',n+': indication '+((m.ind||'').trim()||'not documented')+'; '+(mk.length?'bleeding-risk markers: '+mk.join(', '):'no bleeding-risk markers in recorded data (platelets, Hb, INR may not be recorded)'))}});
+var nt=names('nt');if(nt.length&&(V('uokg')!=null&&V('uokg')<0.5||low||susp(p).some(x=>/kidney/.test(x[1]))))add(2,'Kidney',(nt.join(', '))+': potentially nephrotoxic or kidney-sensitive while kidney function may be impaired. Review need and dosing.');
+if(V('k')!=null&&V('k')<3.5&&names('kl').length)add(2,'Potassium',names('kl').join(', ')+' can lower potassium; K '+V('k')+'.');
+if(V('k')!=null&&V('k')>5&&names('kh').length)add(2,'Potassium',names('kh').join(', ')+' can raise potassium; K '+V('k')+'.');
+if(V('glu')!=null&&V('glu')<70&&names('ins').length)add(3,'Glucose','Glucose '+V('glu')+' mg/dL with active '+names('ins').join(', ')+'.');
+if(V('glu')!=null&&V('glu')>180&&!names('ins').length)add(1,'Glucose','Glucose '+V('glu')+' mg/dL and no insulin or glucose-lowering drug documented as active.');
+if(V('gcs')!=null&&V('gcs')<13&&names('sed').length)add(2,'Neurological','GCS '+V('gcs')+' with active sedative/opioid/antipsychotic: '+names('sed').join(', ')+'.');
+if(V('map')!=null&&V('map')<65&&names('hyp').length)add(2,'Blood pressure','MAP '+V('map')+' with BP-lowering drugs documented active: '+names('hyp').join(', ')+'.');
+if(V('hr')!=null&&V('hr')<50&&names('brd').length)add(2,'Heart rate','HR '+V('hr')+' with rate-lowering drugs documented active: '+names('brd').join(', ')+'.');
+if(((V('plt')!=null&&V('plt')<50)||BLEED.some(l=>ab(p,l)))&&(names('ac').length||names('ap').length))add(2,'Bleeding',names('ac').concat(names('ap')).join(', ')+' active with low platelets or bleeding marked abnormal.');
+if(V('lac')!=null&&V('lac')>2&&names('met').length)add(2,'Lactate','Lactate '+V('lac')+' with metformin documented active.');
+if(susp(p).some(x=>/infection/.test(x[1]))&&!A.some(m=>m.grp==='A'))add(2,'Infection','Infection is suspected but no antimicrobial is documented as active in this app (verify against the drug chart).');
+return r.sort((a,b)=>b.lv-a.lv)}
+function vMed(p){p.med=p.med||[];var rv=medReview(p),h='<div class="card"><h2>'+t('Rx')+'</h2><p class="mu">'+xx('Record what is actually prescribed. The app never changes doses or prescribes. Interaction checking is NOT available: no verified offline interaction database is included, so check interactions with a pharmacist or reference.','سجّل ما وُصف فعلاً. التطبيق لا يغيّر الجرعات ولا يصف أدوية. فحص التداخلات الدوائية غير متاح: لا توجد قاعدة بيانات موثوقة دون اتصال، راجع الصيدلي أو مرجعاً.')+'</p><label>'+xx('Documented allergies (comma-separated)','الحساسية الموثقة (مفصولة بفواصل)')+'</label><input data-pf="alg" value="'+esc(p.alg)+'"></div>';
+h+=sec_('mrv',xx('Medication safety review','مراجعة سلامة الأدوية')+' <span class="mu">'+rv.length+'</span>',rv.length?rv.map(x=>'<div class="ci al'+x.lv+'"><span class="tag'+(x.lv===1?' ok':'')+'">'+esc(x.k)+'</span> '+esc(x.t)+'</div>').join(''):'<p class="mu">'+xx('Nothing flagged from recorded data. This is not a complete safety check.','لا شيء من البيانات المسجلة. هذا ليس فحص سلامة كاملاً.')+'</p>',true);
+var hd=(p.med||[]).filter(m=>(m.st||'Active')!=='Active');h+=sec_('mhd',xx('Held, discontinued and completed','الموقوفة والمنتهية')+' <span class="mu">'+hd.length+'</span>',hd.map(m=>'<div class="ci"><b>'+esc(mnm(m))+'</b> <span class="tag">'+m.st+'</span> '+esc(m.dose||'')+' '+(m.stop?'· '+xx('stopped','أوقف')+' '+m.stop:'')+'</div>').join('')||'<p class="mu">—</p>',false);
+MG.forEach(g=>{var ms=(p.med||[]).filter(m=>(m.grp||'H')===g[0]).sort((a,b)=>(a.start||'')<(b.start||'')?1:-1),na=ms.filter(m=>(m.st||'Active')==='Active').length;
+h+=sec_('mg'+g[0],g[1]+' <span class="mu">'+na+' '+xx('active','نشط')+'</span>',ms.map(m=>{var k='med_'+m.id,op=S.o[k]===undefined?S.newm===m.id:S.o[k],d=mdays(m);
+return'<details class="g" data-g="'+k+'"'+(op?' open':'')+'><summary>'+esc(mnm(m))+' '+esc(m.dose||'')+' '+esc(m.route||'')+' '+esc(m.freq||'')+' <span class="tag'+((m.st||'Active')==='Active'?' ok':'')+'">'+(m.st||'Active')+'</span>'+(d?' <span class="mu">'+xx('day','يوم')+' '+d+'</span>':'')+'</summary><div style="padding:0 12px 12px">'+
+FD('med',m,'gen','Generic name','t')+FD('med',m,'brand','Brand name','t')+FD('med',m,'cls','Drug class','t')+FD('med',m,'ind','Indication','t')+FD('med',m,'dose','Dose (with unit)','t')+FD('med',m,'route','Route','t')+FD('med',m,'freq','Frequency','t')+FD('med',m,'adm','Administration time','t')+FD('med',m,'start','Start date','D')+FD('med',m,'stop','Stop date','D')+FD('med',m,'st','Status','s',['Active','Held','Discontinued','Completed'])+FD('med',m,'by','Prescribing physician / note','t')+FD('med',m,'ex',g[2],'t')+FD('med',m,'rev','Planned review date','D')+FD('med',m,'rn','Renal / hepatic dose adjustment (document)','t')+
+'<button class="btn dg" data-mdel="'+m.id+'">'+(S.dl===m.id?xx('Tap again to delete','اضغط مرة أخرى للحذف'):xx('Delete entry','حذف'))+'</button></div></details>'}).join('')+'<button class="btn sec" data-madd="'+g[0]+'">+ '+xx('Add medication','إضافة دواء')+'</button>',g[0]==='A')});
+return h}
+/* ---- integration ---- */
+var _al=alerts;alerts=function(p){var r=_al(p);
+alltests(p).forEach(tt=>{if(tt.u==='txt'||CALC[tt.k]||TB[tt.k])return;var v=labAt(p,tt.k);if(v==null)return;var f=lfl(rng(p,tt),v);if(!f)return;var w=ltr(p,tt)==='worse';r.push({lv:f==='C'?3:(w?2:1),s:'L',t:tt.n+' '+v+' '+tt.u+(f==='C'?' (critical value)':' (outside range)')+(w?', worsening':'')})});
+(p.img||[]).forEach(s=>{if(s.rv==='Critical')r.push({lv:3,s:'M',t:'Imaging '+s.type+' marked critical by clinician'+(s.imp?': '+s.imp:'')});else if(s.rv==='Abnormal')r.push({lv:2,s:'M',t:'Imaging '+s.type+' marked abnormal by clinician'+(s.imp?': '+s.imp:'')});else if(s.st==='Completed'&&(!s.rv||s.rv==='Not reviewed'))r.push({lv:1,s:'M',t:'Completed imaging not yet reviewed by a clinician: '+s.type})});
+medReview(p).forEach(x=>r.push({lv:x.lv,s:'Rx',t:'Medication – '+x.k+': '+x.t}));
+return r.sort((a,b)=>b.lv-a.lv||(SEC_N[a.s]==null?9:SEC_N[a.s])-(SEC_N[b.s]==null?9:SEC_N[b.s]))};
+var _su=susp;susp=function(p){var r=_su(p),V=k=>hv(p,k),rs=lr(p,'cr').filter(x=>nn(x.v)!=null),l=rs[rs.length-1];
+if(l&&Date.now()-l.t<1728e5){var base=Math.min.apply(null,rs.filter(x=>x!==l&&l.t>=x.t&&l.t-x.t<=1728e5).map(x=>+x.v).concat([1e9]));if(base<1e9&&(+l.v-base>=0.3||+l.v>=1.5*base))r.push(['C','Possible acute kidney injury: creatinine rose from '+base+' to '+l.v+' mg/dL within 48 h (meets the KDIGO creatinine rise criterion). AKI not confirmed; cause and urine output criteria not assessed here.'])}
+if((V('tbil')!=null&&V('tbil')>2)||(V('ast')!=null&&V('ast')>120)||(V('alt')!=null&&V('alt')>168)||(V('inr')!=null&&V('inr')>1.5))r.push(['C','Possible hepatic dysfunction or coagulopathy (raised bilirubin, transaminases or INR). Cause not established.']);
+if((V('plt')!=null&&V('plt')<100)||(V('fib')!=null&&V('fib')<150))r.push(['C','Possible coagulopathy / thrombocytopenia (low platelets or fibrinogen). Cause not established.']);
+if(V('trop')!=null&&LTK.trop&&V('trop')>nn(rng(p,LTK.trop)[1]))r.push(['C','Troponin above the range set for this patient: possible myocardial injury (not necessarily myocardial infarction). Assay-specific: check the range.']);
+if((V('wbc')!=null&&(V('wbc')>12||V('wbc')<4))||(V('pct')!=null&&V('pct')>0.5))r.push(['E','Infection/inflammation markers outside range (WBC or procalcitonin). Not diagnostic: correlate clinically and with cultures.']);
+return r.sort((a,b)=>SEC_N[a[0]]-SEC_N[b[0]])};
+var _co=core;core=function(p){var m=_co(p);[['cr','Creatinine (24 h)'],['na','Sodium (24 h)'],['hb','Hemoglobin (24 h)']].forEach(q=>{if(hv(p,q[0])==null)m.push(q[1])});return m};
+function pend(p){var r=[];(p.lab||[]).forEach(x=>{if(x.s==='Pending'){var tt=tst(p,x.k);r.push('Lab: '+(tt?tt.n:x.k)+' (since '+fmtd(x.t)+')')}});(p.img||[]).forEach(s=>{if(s.st==='Pending')r.push('Imaging: '+s.type+' (since '+fmtd(s.t)+')')});return r}
+function secLines(p,s){var a=ca(p),o=[];K[s].forEach(g=>{var vl=[],ab_=[],cm=[],pn=0;g.items.forEach(it=>{var e=a.c[it.id]||{},x=val(p,it);if(x!=null)vl.push(it.l+' '+x+' '+it.u);if(e.s==='A')ab_.push(it.l);if(e.n)cm.push(it.l+': '+e.n);if(!dn(p,it))pn++});o.push('  '+g.t+' – values: '+(vl.join('; ')||'none')+' | marked abnormal: '+(ab_.join('; ')||'none')+(cm.length?' | comments: '+cm.join('; '):'')+' | not documented: '+pn+'/'+g.items.length)});return o}
+function labLines(p){var o=[];alltests(p).forEach(tt=>{var rs=lr(p,tt.k);if(!rs.length||CALC[tt.k])return;var La=rs[rs.length-1],f=tt.u==='txt'?'':lfl(rng(p,tt),nn(La.v)),d=tt.u==='txt'?'':ltr(p,tt);o.push('  '+tt.n+': '+La.v+' '+(tt.u==='txt'?'['+La.s+']':tt.u)+' ('+fmtd(La.t)+')'+(f==='C'?' [CRITICAL]':f?' [abnormal]':'')+(rs.length>1&&tt.u!=='txt'?' previous '+rs[rs.length-2].v:'')+(d?' ('+(d==='worse'?'worsening':'improving')+')':''))});return o.length?o:['  no laboratory results recorded']}
+function medLines(p){var o=[];MG.forEach(g=>{var ms=(p.med||[]).filter(m=>(m.grp||'H')===g[0]);ms.forEach(m=>{var d=mdays(m);o.push('  '+g[1].split(' ')[0]+': '+mnm(m)+' '+(m.dose||'')+' '+(m.route||'')+' '+(m.freq||'')+' ['+(m.st||'Active')+']'+(d?' day '+d:'')+(m.ind?' for '+m.ind:' (indication not documented)'))})});return o.length?o:['  no medications recorded in this app']}
+function imgLines(p){var o=[];(p.img||[]).slice().sort((a,b)=>b.t-a.t).forEach(s=>o.push('  '+s.type+' ('+fmtd(s.t)+') ['+s.st+'; clinician review: '+(s.rv||'Not reviewed')+']'+(s.ind?' indication: '+s.ind:'')+(s.imp?' | impression (as documented): '+s.imp:' | no impression documented')+(s.cmp?' | comparison: '+s.cmp:'')));return o.length?o:['  no imaging recorded']}
+var _note=note;note=function(p){var x=['SYSTEM-BASED EXAMINATION (documented items only; undocumented items are not assumed normal)'].concat(secLines(p,'X'),['','LABORATORY (latest recorded; flags are automated)'],labLines(p),abg(p).map(z=>'  Automated interpretation: '+z),['','IMAGING AND DIAGNOSTICS (as documented by clinicians)'],imgLines(p),['','MEDICATIONS (as recorded)'],medLines(p),medReview(p).map(z=>'  Review point ['+z.k+']: '+z.t),['','PENDING INVESTIGATIONS'],pend(p).length?pend(p).map(z=>'  '+z):['  none recorded'],['']).join('\n');
+return 'DRAFT – requires physician review and approval before use\n\n'+_note(p).replace('\nPLAN:',x+'\nPLAN:')};
+function hand(p){var A=alerts(p),sp=susp(p),o=['END-OF-SHIFT HANDOVER – DRAFT: requires physician review and approval before use','Prepared: '+fmtd(Date.now()),'Patient '+p.id+' | '+p.age+' y | '+(p.sex==='F'?'F':'M')+' | '+(p.wt||'weight not recorded')+' kg | ICU day '+day(p),'Diagnosis: '+(p.dx||'not recorded'),'Allergies: '+(p.alg||'not documented'),'','ACTIVE PROBLEMS (confirmed from recorded data, by priority)'];
+A.forEach((x,i)=>o.push('  '+(i+1)+'. ['+SN_L(x.lv)+'] '+(x.s?x.s+' – ':'')+x.t));if(!A.length)o.push('  none flagged from recorded data');
+o.push('','SUSPECTED (unconfirmed)');sp.forEach(x=>o.push('  - '+x[0]+': '+x[1]));if(!sp.length)o.push('  none suggested');
+o.push('','SIGNIFICANT CHANGES');var ch=A.filter(x=>/changed from|worsening/.test(x.t)).map(x=>x.t);alltests(p).forEach(tt=>{if(tt.u!=='txt'&&!CALC[tt.k]&&ltr(p,tt)==='better')ch.push(tt.n+' improving')});(p.med||[]).forEach(m=>{if(m.start&&Date.now()-new Date(m.start)<1728e5)ch.push('Started: '+mnm(m)+' ('+m.start+')');if(m.stop&&(m.st==='Discontinued'||m.st==='Completed')&&Date.now()-new Date(m.stop)<1728e5)ch.push('Stopped: '+mnm(m)+' ('+m.stop+')')});
+o.push(ch.length?ch.map(x=>'  - '+x).join('\n'):'  none identified from recorded data (only recorded changes are shown)');
+o.push('','CURRENT TREATMENT (as recorded)');mact(p).forEach(m=>{var d=mdays(m);o.push('  - '+mnm(m)+' '+(m.dose||'')+' '+(m.route||'')+' '+(m.freq||'')+(d?' (day '+d+')':'')+(m.ind?' – '+m.ind:''))});if(!mact(p).length)o.push('  no active medications recorded in this app');
+o.push('','MEDICATION POINTS FOR REVIEW');medReview(p).forEach(z=>o.push('  - ['+z.k+'] '+z.t));if(!medReview(p).length)o.push('  none flagged');
+o.push('','PENDING INVESTIGATIONS');pend(p).forEach(z=>o.push('  - '+z));if(!pend(p).length)o.push('  none recorded');
+o.push('','NOT YET RECORDED (core parameters)','  '+(core(p).join(', ')||'none'),'','TASKS / CONTINGENCY (entered by clinician)','  '+(S.tk||'not entered'),'','Generated from recorded data only; verify before use.');return o.join('\n')}
+function tline(p){var e=[];p.as.forEach(a=>{var c=0;K.A.concat(K.B,K.C,K.D,K.E,K.X).forEach(g=>g.items.forEach(it=>{if((a.c[it.id]||{}).s==='A')c++}));e.push([a.t,'Assessment','saved ('+c+' items marked abnormal)'])});
+(p.lab||[]).forEach(x=>{var tt=tst(p,x.k);if(!tt)return;var f=tt.u==='txt'?'':lfl(rng(p,tt),nn(x.v));e.push([x.t,'Lab',tt.n+' '+x.v+' '+(tt.u==='txt'?'['+x.s+']':tt.u)+(f==='C'?' CRITICAL':f?' abnormal':'')])});
+(p.img||[]).forEach(s=>e.push([s.t,'Imaging',s.type+' ['+s.st+', '+(s.rv||'Not reviewed')+']']));
+(p.med||[]).forEach(m=>{if(m.start)e.push([new Date(m.start).getTime(),'Medication','Started '+mnm(m)]);if(m.stop&&m.st!=='Active')e.push([new Date(m.stop).getTime(),'Medication',(m.st==='Held'?'Held ':'Stopped ')+mnm(m)])});
+(p.docs||[]).forEach(d=>e.push([d.t,'Approved',d.k+' by '+d.by]));return e.sort((a,b)=>b[0]-a[0])}
+function vInsX(p){var tr=[];alltests(p).forEach(tt=>{if(tt.u==='txt'||CALC[tt.k])return;var d=ltr(p,tt);if(d){var rs=lr(p,tt.k).filter(r=>nn(r.v)!=null);tr.push('<li><b>'+esc(tt.n)+'</b>: '+rs[rs.length-2].v+' → '+rs[rs.length-1].v+' '+tt.u+' ('+(d==='worse'?'worsening':'improving')+')</li>')}});
+var pd=pend(p),tl=tline(p).slice(0,60),dc=p.docs||[];
+return sec_('lt',xx('Lab trends','اتجاهات المختبر'),tr.length?'<ul>'+tr.join('')+'</ul>':'<p class="mu">'+xx('No lab with two results to compare yet.','لا يوجد فحص بنتيجتين للمقارنة.')+'</p>',false)+
+sec_('pe',xx('Pending investigations','فحوص معلقة')+' <span class="mu">'+pd.length+'</span>',pd.length?'<ul>'+pd.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>':'<p class="mu">'+xx('None recorded.','لا شيء.')+'</p>',false)+
+sec_('tl',xx('Timeline of findings','الخط الزمني للنتائج'),tl.map(x=>'<div class="ci"><span class="tag ok">'+x[1]+'</span> '+fmtd(x[0])+' · '+esc(x[2])+'</div>').join('')||'<p class="mu">—</p>',false)+
+sec_('ho',xx('End-of-shift handover','تسليم نهاية الوردية'),'<label>'+xx('Tasks / contingency plan (your entry)','المهام / خطة الطوارئ (إدخالك)')+'</label><textarea data-tk="1">'+esc(S.tk||'')+'</textarea><button class="btn" data-gh="1">'+xx('Generate handover draft','إنشاء مسودة التسليم')+'</button><textarea class="nt" data-ho="1">'+esc(S.ho||'')+'</textarea>',false)+
+sec_('ap',xx('Review and approval','المراجعة والاعتماد'),'<p class="mu">'+xx('Notes and handovers are drafts until a physician approves them. Approval saves an unchangeable copy with name and time.','الملاحظات والتسليم مسودات حتى يعتمدها طبيب. الاعتماد يحفظ نسخة ثابتة بالاسم والوقت.')+'</p><label>'+xx('Approving physician name','اسم الطبيب المعتمد')+'</label><input data-by="1" value="'+esc(S.by||'')+'"><button class="btn" data-ap="note">'+xx('Approve progress note','اعتماد ملاحظة التقدم')+'</button><button class="btn" data-ap="handover">'+xx('Approve handover','اعتماد التسليم')+'</button><div id="apm" class="mu"></div>'+dc.slice().reverse().map(d=>'<details class="g"><summary>'+d.k+' · '+fmtd(d.t)+' · '+esc(d.by)+'</summary><pre style="padding:8px">'+esc(d.text)+'</pre><button class="cm" data-cpd="'+d.id+'">'+xx('Copy','نسخ')+'</button></details>').join(''),false)}
+var _vi=vIns;vIns=function(p){return _vi(p)+vInsX(p)};
+var _rep=rep;rep=function(p){var h=_rep(p),x='<h3>Systems, laboratory, imaging, medications</h3><pre>'+esc(secLines(p,'X').concat(['LAB'],labLines(p),abg(p).map(z=>'Automated: '+z),['IMAGING'],imgLines(p),['MEDICATIONS'],medLines(p),['PENDING'],pend(p)).join('\n'))+'</pre>'+(p.docs||[]).map(d=>'<h3>'+d.k+' (approved)</h3><pre>'+esc(d.text)+'</pre>').join('');return h.replace('<h3>Trends</h3>',x+'<h3>Trends</h3>')};
+var TABF={I:vIns,L:vLab,M:vImg,Rx:vMed};
+/* ---- handlers ---- */
+function dlc(id){if(S.dl===id){S.dl=null;return true}S.dl=id;return false}
+document.addEventListener('click',function(ev){var b=ev.target.closest('button');if(!b||S.view!=='detail')return;var d=b.dataset,p=g(S.id);if(!p)return;
+if(d.ladd){var tt=tst(p,d.ladd),el=document.getElementById('lv_'+d.ladd),txt=tt.u==='txt',pv=el.value.trim(),ss=txt?document.getElementById('ls_'+d.ladd).value:'';if(!txt&&(pv===''||isNaN(+pv)))return;if(txt&&!pv&&ss!=='Pending')return;var dv=document.getElementById('ldt')?document.getElementById('ldt').value:'';(p.lab=p.lab||[]).push({id:uid(),k:d.ladd,v:txt?pv:+pv,t:dv?new Date(dv).getTime():Date.now(),s:ss});sv();keep()}
+else if(d.lh){S.lh[d.lh]=!S.lh[d.lh];keep()}
+else if(d.ldel){if(dlc(d.ldel)){p.lab=p.lab.filter(x=>x.id!==d.ldel);sv()}keep()}
+else if(d.lct){(p.ct=p.ct||[]).push({id:'c_'+uid(),n:'',u:'',lo:'',hi:''});sv();keep()}
+else if(d.iadd){var cat=document.getElementById('ncat').value,s={id:uid(),cat:cat,type:IC[cat][0],t:Date.now(),st:'Pending',rv:'Not reviewed'};(p.img=p.img||[]).push(s);S.newi=s.id;sv();keep()}
+else if(d.idel){if(dlc(d.idel)){p.img=p.img.filter(x=>x.id!==d.idel);attOp('del',d.idel).catch(()=>{});sv()}keep()}
+else if(d.aopen){attOp('get',d.aopen).then(r=>{if(!r)return;var a=document.createElement('a');a.href=URL.createObjectURL(r.blob);a.target='_blank';a.download=r.name;document.body.appendChild(a);a.click();a.remove()})}
+else if(d.adel){var s2=p.img.find(x=>x.id===d.adel);if(s2){delete s2.att;attOp('del',d.adel).catch(()=>{});sv();keep()}}
+else if(d.madd){var m={id:uid(),grp:d.madd,st:'Active'};(p.med=p.med||[]).push(m);S.newm=m.id;sv();keep()}
+else if(d.mdel){if(dlc(d.mdel)){p.med=p.med.filter(x=>x.id!==d.mdel);sv()}keep()}
+else if(d.gh){S.ho=hand(p);keep()}
+else if(d.ap){var tx=d.ap==='note'?S.nt:S.ho,by=(S.by||'').trim();if(!by||!tx||!tx.trim()){var e=document.getElementById('apm');if(e)e.textContent=xx('Enter the physician name and generate the draft first.','أدخل اسم الطبيب وأنشئ المسودة أولاً.');return}
+(p.docs=p.docs||[]).push({id:uid(),k:d.ap==='note'?'Progress note':'Handover',t:Date.now(),by:by,text:tx.replace(/^(END-OF-SHIFT HANDOVER – )?DRAFT[^\n]*/,'APPROVED – final version')+'\n\nApproved by: '+by+' | '+new Date().toLocaleString()+' | patient '+p.id});sv();keep()}
+else if(d.cpd){var dd=(p.docs||[]).find(x=>x.id===d.cpd);if(dd)try{navigator.clipboard.writeText(dd.text)}catch(e){}}});
+document.addEventListener('input',function(ev){var el=ev.target,p=g(S.id);if(!p||S.view!=='detail')return;var D_=el.dataset;
+if(D_.c){var a=D_.c.split('|'),o=(p[a[0]]||[]).find(x=>x.id===a[1]);if(!o)return;var v=el.value;if(D_.dt)v=v?new Date(v).getTime():Date.now();else if(D_.num)v=v===''?'':+v;o[a[2]]=v;sv()}
+else if(D_.cr){var a2=D_.cr.split('|');p.cr=p.cr||{};p.cr[a2[0]]=p.cr[a2[0]]||[];p.cr[a2[0]][+a2[1]]=el.value;sv()}
+else if(D_.pf){p[D_.pf]=el.value;sv()}else if(D_.ho)S.ho=el.value;else if(D_.tk)S.tk=el.value;else if(D_.by)S.by=el.value});
+document.addEventListener('change',function(ev){var el=ev.target,p=g(S.id);if(!p||S.view!=='detail')return;
+if(el.tagName==='SELECT'&&el.dataset.c){var a=el.dataset.c.split('|');if(a[0]==='img'&&a[2]==='cat'){var s=p.img.find(x=>x.id===a[1]);if(s){s.type=IC[s.cat][0];sv()}}keep()}
+else if(el.dataset.att&&el.files[0]){var f=el.files[0],s2=p.img.find(x=>x.id===el.dataset.att);if(f.size>5e6){el.insertAdjacentHTML('afterend','<div class="mu">Max 5 MB</div>');el.value='';return}attOp('put',s2.id,{name:f.name,blob:f}).then(()=>{s2.att={name:f.name,size:f.size};sv();keep()})}});
+</script>
+</body>
+</html>
